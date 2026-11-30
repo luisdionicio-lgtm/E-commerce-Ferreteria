@@ -17,6 +17,7 @@ model User {
  purchases Purchase[]
  sales Sale[]
  auditLogs AuditLog[]
+ oauthAccounts OAuthAccount[]
  sessions Session[]
  orders Order[]
  reviewedPayments Payment[] @relation("PaymentReviewer")
@@ -251,5 +252,15 @@ model Session {
  tokenHash String @unique
  expiresAt String
  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+ @@index([userId])
+}
+
+model OAuthAccount {
+ id String @id
+ provider String @db.VarChar(20)
+ subject String @db.VarChar(191)
+ userId String
+ user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+ @@unique([provider, subject])
  @@index([userId])
 }

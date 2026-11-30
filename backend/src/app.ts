@@ -1,4 +1,5 @@
 import express from 'express';
+import { oauthRoutes } from './modules/auth/oauth.js';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
@@ -54,6 +55,7 @@ export function createApp(repo: Repository, options: { payments?: PaymentConfig 
   app.get('/api/health', (_q, s) =>
     s.json({ ok: true, driver: env.driver, mode: env.production ? 'production' : 'development' }),
   );
+  app.use('/api/auth/oauth', loginLimit, oauthRoutes(repo));
   app.post(
     '/api/auth/register',
     loginLimit,

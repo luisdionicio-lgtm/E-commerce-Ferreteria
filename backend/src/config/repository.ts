@@ -75,6 +75,7 @@ export class JsonRepository implements Repository {
   }
 }
 const model: Record<Table, string> = {
+  oauthAccounts: 'oAuthAccount',
   users: 'user',
   categories: 'category',
   products: 'product',

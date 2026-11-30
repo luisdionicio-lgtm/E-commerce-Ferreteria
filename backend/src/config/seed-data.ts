@@ -2,6 +2,7 @@ import { hash } from 'bcryptjs';
 import type { Table, Row } from '../shared/types.js';
 import { catalogAdditionRows } from './catalog-additions.js';
 export const tables: Table[] = [
+  'oauthAccounts',
   'users',
   'categories',
   'products',

@@ -5405,3 +5405,46 @@ html {
     transform: none !important;
   }
 }
+
+.social-auth {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0;
+}
+.social-auth-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  border: 1px solid #cdd3cb;
+  border-radius: 8px;
+  background: #fff;
+  color: #1b2520;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 10px 16px;
+}
+.social-auth-button:hover {
+  background: #f4f5f2;
+  border-color: #69766b;
+}
+.social-auth-button:focus-visible {
+  outline: 3px solid #16719c;
+  outline-offset: 3px;
+}
+.social-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #526157;
+  margin-bottom: 24px;
+  font-size: 0.9rem;
+}
+.social-auth-divider::before,
+.social-auth-divider::after {
+  content: '';
+  height: 1px;
+  background: #dce0d8;
+  flex: 1;
+}

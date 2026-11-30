@@ -35,7 +35,7 @@ export const token = (u: Row) =>
     audience: 'ferremax-web',
   });
 const digest = (v: string) => createHash('sha256').update(v).digest('hex');
-async function session(u: Unit, user: Row) {
+export async function session(u: Unit, user: Row) {
   const refresh = randomBytes(48).toString('hex');
   await u.create('sessions', {
     id: randomUUID(),
