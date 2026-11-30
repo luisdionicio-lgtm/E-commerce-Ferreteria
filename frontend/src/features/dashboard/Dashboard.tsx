@@ -66,7 +66,7 @@ export default function Dashboard() {
           <img src="/images/reference/tools-stanley.jpg" alt="Set de herramientas Stanley" />
           <span className="welcome-label">
             <i />
-            FERREMAX WORKSPACE
+            FERREMAX · GESTIÓN
           </span>
         </div>
       </section>
@@ -107,8 +107,8 @@ export default function Dashboard() {
               <AreaChart data={d.days} margin={{ left: 0, right: 15, top: 16, bottom: 0 }}>
                 <defs>
                   <linearGradient id="sales-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#7a957f" stopOpacity={0.3} />
-                    <stop offset="100%" stopColor="#7a957f" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#ffd400" stopOpacity={0.3} />
+                    <stop offset="100%" stopColor="#ffd400" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid vertical={false} stroke="#eceee8" strokeDasharray="3 3" />
@@ -116,13 +116,13 @@ export default function Dashboard() {
                   dataKey="label"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: '#8a9189', fontSize: 11 }}
+                  tick={{ fill: '#5d625e', fontSize: 11 }}
                   dy={8}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: '#8a9189', fontSize: 11 }}
+                  tick={{ fill: '#5d625e', fontSize: 11 }}
                   width={45}
                 />
                 <Tooltip
@@ -132,7 +132,7 @@ export default function Dashboard() {
                 <Area
                   type="monotone"
                   dataKey="total"
-                  stroke="#526f59"
+                  stroke="#665500"
                   strokeWidth={2.5}
                   fill="url(#sales-fill)"
                   isAnimationActive={false}

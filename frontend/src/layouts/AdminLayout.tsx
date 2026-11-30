@@ -1,3 +1,5 @@
+import UserAvatar from '../components/UserAvatar';
+import BrandLogo from '../components/BrandLogo';
 import { useState } from 'react';
 import { NavLink, Link, useNavigate, Navigate } from '../state/navigation';
 import {
@@ -74,7 +76,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       )}
       <aside className={'sidebar ' + (open ? 'open' : '')}>
         <Link className="brand light" to="/admin/dashboard">
-          <span className="brand-icon">F</span>Ferre<span>Max</span>
+          <BrandLogo />
           <small>GESTIÓN</small>
         </Link>
         <button
@@ -92,7 +94,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
           <PanelLeftClose size={15} />
         </div>
-        <nav>
+        <nav id="admin-navigation" aria-label="Navegación del panel">
           {groups.map((g) => (
             <div className="nav-group" key={g.title}>
               <p>{g.title}</p>
@@ -100,7 +102,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 .filter(
                   ([key]) =>
                     user.role === 'ADMIN' ||
-                    !['usuarios', 'configuracion', 'pagos'].includes(key as string),
+                    !['usuarios', 'configuracion', 'pagos', 'ofertas'].includes(key as string),
                 )
                 .map(([key, label, Icon]: any) => (
                   <NavLink key={key} to={'/admin/' + key} onClick={() => setOpen(false)}>
@@ -118,13 +120,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <ArrowUpRight size={17} />
           </Link>
           <div className="sidebar-user">
-            <span className="avatar">
-              {user.name
-                .split(' ')
-                .map((x: string) => x[0])
-                .slice(0, 2)
-                .join('')}
-            </span>
+            <UserAvatar user={user} />
             <div>
               <strong>{user.name}</strong>
               <small>{user.role === 'ADMIN' ? 'Administrador' : 'Empleado'}</small>
@@ -148,12 +144,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <button
               className="icon-button menu-toggle"
               aria-label="Abrir menú"
+              aria-expanded={open}
+              aria-controls="admin-navigation"
               onClick={() => setOpen(true)}
             >
               <Menu />
             </button>
             <span className="breadcrumb">
-              Espacio de trabajo <span>/</span> <strong>Administración</strong>
+              FerreMax <span>/</span>{' '}
+              <strong>{user.role === 'ADMIN' ? 'Administración' : 'Operaciones'}</strong>
             </span>
           </div>
           <div className="top-right">
@@ -168,12 +167,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <Link to="/admin/vencimientos" className="icon-button" aria-label="Ver alertas">
               <Bell size={19} />
             </Link>
-            <span className="avatar small">{user.name.slice(0, 1)}</span>
+            <Link to="/mi-cuenta" aria-label="Ver mi perfil">
+              <UserAvatar user={user} />
+            </Link>
           </div>
         </header>
         <main className="admin-content">{children}</main>
         <footer className="admin-footer">
-          FerreMax · Cada producto, bajo control.<span>Moneda: PEN · Modo demostración local</span>
+          FerreMax · Cada producto, bajo control.<span>Moneda: PEN · Gestión de ferretería</span>
         </footer>
       </div>
     </div>

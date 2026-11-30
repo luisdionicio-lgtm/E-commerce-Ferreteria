@@ -97,6 +97,7 @@ test('Pedido web: envío, confirmación de venta y devolución de stock', async 
     page.getByRole('heading', { name: 'Tu proyecto ya está en marcha.', exact: true }),
   ).toBeVisible();
   await page.goto('/login');
+  await page.getByLabel('Correo electrónico').fill('admin@ferremax.pe');
   await page.getByLabel('Contraseña', { exact: true }).fill('FerreMax2026!');
   const signedIn = page.waitForResponse(
     (r) => r.url().endsWith('/api/auth/login') && r.request().method() === 'POST',

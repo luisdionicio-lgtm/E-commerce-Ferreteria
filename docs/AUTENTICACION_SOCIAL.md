@@ -33,7 +33,7 @@ Reiniciar Express al cambiar `.env`. Ejecutar `npm run db:generate` y `npm run d
 
 La implementación usa cookies firmadas y persistencia relacional; no depende de sesiones OAuth en memoria del servidor. En el despliegue, configurar las credenciales como variables privadas del backend, `NODE_ENV=production`, `DATA_DRIVER=mysql`, un `JWT_SECRET` fuerte, `DATABASE_URL` de TiDB con TLS y `FRONTEND_URL=https://DOMINIO-DEFINITIVO`. Registrar las mismas rutas de callback bajo ese dominio. El navegador siempre accede a `/api` en el origen de Next; el proxy debe reenviar cookies y respuestas Set-Cookie hacia Express.
 
-Aplicar las cinco migraciones con `npm run db:migrate` antes de atender solicitudes. No ejecutar seed sobre datos existentes. El despliegue del backend a Vercel y la conexión TiDB todavía requieren configuración y validación; no se han realizado desde esta instalación local.
+Aplicar todas las migraciones con `npm run db:migrate` antes de atender solicitudes. No ejecutar seed sobre datos existentes. El despliegue del backend a Vercel y la conexión TiDB todavía requieren configuración y validación; no se han realizado desde esta instalación local.
 
 ## Verificación
 
@@ -43,4 +43,10 @@ Fuentes: [Google OAuth para servidores web](https://developers.google.com/identi
 
 ## Personal autorizado
 
-Configurar en el archivo privado local y en el backend de Vercel `OAUTH_ADMIN_EMAIL` y `OAUTH_EMPLOYEE_EMAIL`. La asignación se realiza exclusivamente en el servidor tras comprobar la identidad del proveedor. Para usar GitHub, el correo autorizado debe estar agregado y verificado en esa cuenta (se prioriza el principal). No se solicita ni almacena la contraseña de Google/GitHub. El callback dirige al personal a `/admin/dashboard` y al cliente a `/mi-cuenta`, conservando destinos de compra permitidos. Los tres roles son administrador, empleado y cliente; no se limita la cantidad de clientes.
+Configurar en el archivo privado local y en el backend de Vercel `OAUTH_ADMIN_EMAIL` y `OAUTH_EMPLOYEE_EMAIL`. La asignación se realiza exclusivamente en el servidor tras comprobar la identidad del proveedor. Para usar GitHub, el correo autorizado debe estar agregado y verificado en esa cuenta (se prioriza el correo de personal autorizado y luego el principal). No se solicita ni almacena la contraseña de Google/GitHub. El callback dirige al personal a `/admin/dashboard` y al cliente a `/mi-cuenta`, conservando destinos de compra permitidos. Los tres roles son administrador, empleado y cliente; no se limita la cantidad de clientes.
+
+## Perfil y seguridad
+
+La sesión devuelve el nombre y avatar del proveedor. El perfil se actualiza al ingresar; solo se admiten fotos HTTPS de Googleusercontent y GitHubusercontent. La interfaz usa iniciales si falta la foto o no carga. Los tokens del proveedor no se guardan ni se envían al frontend. Para asignar un rol de personal con Google, Gmail es admisible y un correo de organización requiere que Google confirme su dominio Workspace (`hd`).
+
+Los límites de intentos actuales usan memoria del proceso. En un despliegue distribuido/serverless deben complementarse con límites compartidos o protección del proveedor de hosting; validar este punto junto con Vercel/TiDB antes de publicar.

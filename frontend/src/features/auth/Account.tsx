@@ -1,3 +1,4 @@
+import UserAvatar from '../../components/UserAvatar';
 import { SocialAuth } from './SocialAuth';
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from '../../state/navigation';
@@ -5,14 +6,7 @@ import { CustomerTabs } from '../orders/CustomerOrders';
 import { useApp } from '../../state/context';
 import { Loading } from '../../components/ui';
 import { toast } from 'sonner';
-import {
-  ArrowUpRight,
-  CheckCircle2,
-  LayoutDashboard,
-  LogOut,
-  ShoppingBag,
-  UserRound,
-} from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, LayoutDashboard, LogOut, ShoppingBag } from 'lucide-react';
 
 export function CustomerAuth({ register = false }: { register?: boolean }) {
   const { user, ready, signIn, signUp } = useApp();
@@ -150,7 +144,7 @@ export function Account() {
       <div className="account-layout">
         <aside className="account-profile" aria-label="Datos de tu cuenta">
           <div className="account-profile-title">
-            <UserRound size={22} />
+            <UserAvatar user={user} className="profile-avatar" />
             <h2>Mi perfil</h2>
           </div>
           <dl>

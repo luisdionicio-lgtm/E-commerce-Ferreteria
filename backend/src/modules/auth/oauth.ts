@@ -11,7 +11,30 @@ import { staffRole } from './oauth-policy.js';
 import { session } from './auth.service.js';
 
 type Provider = 'google' | 'github';
-export type Identity = { provider: Provider; subject: string; email: string; name: string };
+export type Identity = {
+  provider: Provider;
+  subject: string;
+  email: string;
+  name: string;
+  avatarUrl?: string | null;
+};
+// Admitir fotos HTTPS de los hosts de identidad, sin descargar imágenes en el servidor.
+function avatarUrl(identity: Identity): string | null {
+  if (!identity.avatarUrl) return null;
+  try {
+    const url = new URL(identity.avatarUrl);
+    const trusted =
+      identity.provider === 'google'
+        ? url.hostname === 'googleusercontent.com' ||
+          url.hostname.endsWith('.googleusercontent.com')
+        : url.hostname === 'avatars.githubusercontent.com';
+    return url.protocol === 'https:' && trusted && !url.username && !url.password
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
 export async function socialLogin(repo: Repository, identity: Identity) {
   const passwordHash = await hash(randomBytes(48).toString('hex'), 12);
   return repo.transaction(async (u) => {
@@ -22,8 +45,12 @@ export async function socialLogin(repo: Repository, identity: Identity) {
       const user = await u.get('users', account.userId);
       ensure(user?.active, 'Cuenta no disponible', 403);
       const role = staffRole(user.email);
-      if (role && user.role !== role) await u.update('users', user.id, { role });
-      return session(u, { ...user, ...(role ? { role } : {}) });
+      const updated = await u.update('users', user.id, {
+        name: identity.name,
+        avatarUrl: avatarUrl(identity),
+        ...(role ? { role } : {}),
+      });
+      return session(u, updated);
     }
     const email = identity.email.toLowerCase();
     const role = staffRole(email);
@@ -36,10 +63,15 @@ export async function socialLogin(repo: Repository, identity: Identity) {
       ensure(existing.active, 'Cuenta no disponible', 403);
     }
     const user = existing
-      ? await u.update('users', existing.id, { role })
+      ? await u.update('users', existing.id, {
+          role,
+          name: identity.name,
+          avatarUrl: avatarUrl(identity),
+        })
       : await u.create('users', {
           id: randomUUID(),
           name: identity.name,
+          avatarUrl: avatarUrl(identity),
           email,
           passwordHash,
           role: role || 'CUSTOMER',
@@ -201,11 +233,22 @@ export function oauthRoutes(repo: Repository, request: typeof fetch = fetch) {
               email: z.email(),
               email_verified: z.literal(true),
               name: z.string().optional(),
+              picture: z.string().optional(),
+              hd: z.string().optional(),
             })
             .parse(await json('https://openidconnect.googleapis.com/v1/userinfo', { headers }));
+          if (staffRole(profile.email)) {
+            const domain = profile.email.split('@')[1].toLowerCase();
+            ensure(
+              domain === 'gmail.com' || profile.hd?.toLowerCase() === domain,
+              'El correo del personal requiere una cuenta Google de su organización',
+              403,
+            );
+          }
           identity = {
             provider,
             subject: profile.sub,
+            avatarUrl: profile.picture,
             email: profile.email,
             name: (profile.name || profile.email.split('@')[0]).slice(0, 100),
           };
@@ -214,6 +257,7 @@ export function oauthRoutes(repo: Repository, request: typeof fetch = fetch) {
             .object({
               id: z.number().int().positive(),
               login: z.string(),
+              avatar_url: z.string().optional(),
               name: z.string().nullable().optional(),
             })
             .parse(await json('https://api.github.com/user', { headers }));
@@ -229,6 +273,7 @@ export function oauthRoutes(repo: Repository, request: typeof fetch = fetch) {
           identity = {
             provider,
             subject: String(profile.id),
+            avatarUrl: profile.avatar_url,
             email: email.email,
             name: (profile.name || profile.login).slice(0, 100),
           };

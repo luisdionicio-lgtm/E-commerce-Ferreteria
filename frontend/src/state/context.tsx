@@ -20,7 +20,7 @@ export type Product = {
   featured: boolean;
   discount: number;
 };
-type User = { id: string; name: string; email: string; role: string };
+type User = { id: string; name: string; email: string; role: string; avatarUrl?: string | null };
 type CartItem = { productId: string; quantity: number };
 const Context = createContext<any>(null);
 let bootstrap: Promise<any> | null = null;

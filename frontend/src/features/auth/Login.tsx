@@ -6,7 +6,7 @@ import { useApp } from '../../state/context';
 import BrandLogo from '../../components/BrandLogo';
 export default function Login() {
   const { user, signIn } = useApp();
-  const [email, setEmail] = useState('admin@ferremax.pe');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
   const [error, setError] = useState('');
@@ -108,8 +108,8 @@ export default function Login() {
           <div className="staff-access-note">
             <ShieldCheck size={20} aria-hidden="true" />
             <p>
-              Tu cuenta determina tus permisos. Usa el correo autorizado para ingresar como
-              administrador o empleado.
+              Con Google o GitHub no necesitas una contraseña de FerreMax. Usa el correo autorizado
+              para ingresar como administrador o empleado.
             </p>
           </div>
         </form>

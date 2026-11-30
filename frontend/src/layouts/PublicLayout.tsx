@@ -1,3 +1,4 @@
+import UserAvatar from '../components/UserAvatar';
 import { Link, NavLink, useNavigate } from '../state/navigation';
 import {
   ShoppingCart,
@@ -104,8 +105,8 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             />
           </form>
           <NavLink className="account-link" to={user ? '/mi-cuenta' : '/ingresar'}>
-            <UserRound size={18} aria-hidden="true" />
-            <span>{user ? 'Mi cuenta' : 'Ingresar'}</span>
+            <>{user ? <UserAvatar user={user} /> : <UserRound size={18} aria-hidden="true" />}</>
+            <span>{user ? user.name.split(' ')[0] : 'Ingresar'}</span>
           </NavLink>
           <Link
             className="favorites-link"

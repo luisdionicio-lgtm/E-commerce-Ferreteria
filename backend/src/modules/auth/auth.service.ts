@@ -5,7 +5,13 @@ import type { Repository, Row, Unit } from '../../shared/types.js';
 import { ensure } from '../../shared/errors.js';
 import { staffRole } from './oauth-policy.js';
 import { env } from '../../config/env.js';
-export const publicUser = (u: Row) => ({ id: u.id, name: u.name, email: u.email, role: u.role });
+export const publicUser = (u: Row) => ({
+  id: u.id,
+  name: u.name,
+  email: u.email,
+  role: u.role,
+  avatarUrl: u.avatarUrl || null,
+});
 export async function register(
   repo: Repository,
   input: { name: string; email: string; password: string },

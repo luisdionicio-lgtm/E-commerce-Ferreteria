@@ -5,6 +5,8 @@ import cookieParser from 'cookie-parser';
 import { JsonRepository } from '../src/config/repository.js';
 import { seedData } from '../src/config/seed-data.js';
 import { oauthRoutes, socialLogin } from '../src/modules/auth/oauth.js';
+import jwt from 'jsonwebtoken';
+import { env } from '../src/config/env.js';
 import { register, refresh } from '../src/modules/auth/auth.service.js';
 
 test('OAuth: identidad estable, cliente sin privilegios, correo existente y cuenta desactivada', async () => {
@@ -18,7 +20,19 @@ test('OAuth: identidad estable, cliente sin privilegios, correo existente y cuen
   const first = await socialLogin(repo, identity);
   assert.equal(first.user.role, 'CUSTOMER');
   assert.equal((await refresh(repo, first.refresh)).user.id, first.user.id);
-  const again = await socialLogin(repo, { ...identity, email: 'updated@example.test' });
+  const again = await socialLogin(repo, {
+    ...identity,
+    email: 'updated@example.test',
+    name: 'Nombre actualizado',
+    avatarUrl: 'https://lh3.googleusercontent.com/test-avatar',
+  });
+  assert.equal(again.user.name, 'Nombre actualizado');
+  assert.equal(again.user.avatarUrl, 'https://lh3.googleusercontent.com/test-avatar');
+  const invalidPicture = await socialLogin(repo, {
+    ...identity,
+    avatarUrl: 'https://attacker.test/photo',
+  });
+  assert.equal(invalidPicture.user.avatarUrl, null);
   assert.equal(again.user.id, first.user.id);
   assert.equal((await repo.read((u) => u.all('oauthAccounts'))).length, 1);
   await assert.rejects(
@@ -38,6 +52,10 @@ test('OAuth HTTP: PKCE, state, callback, sesión privada, rechazo y correos veri
   const repo = new JsonRepository(await seedData());
   let calls = 0;
   let verified = true;
+  let profileEmail = 'http@example.test';
+  let hostedDomain: string | undefined;
+  let githubId = 12345;
+  let githubEmails = [{ email: 'github@example.test', verified: true, primary: true }];
   const request = (async (url: string | URL | Request, init?: RequestInit) => {
     calls++;
     const address = String(url);
@@ -47,14 +65,17 @@ test('OAuth HTTP: PKCE, state, callback, sesión privada, rechazo y correos veri
     }
     if (address.includes('userinfo'))
       return Response.json({
-        sub: 'google-http',
-        email: 'http@example.test',
+        sub: 'google-' + profileEmail,
+        email: profileEmail,
+        hd: hostedDomain,
         email_verified: verified,
         name: 'Cliente HTTP',
       });
     if (address.endsWith('/user/emails'))
-      return Response.json([{ email: 'github@example.test', verified, primary: true }]);
-    return Response.json({ id: 12345, login: 'github-user', name: 'Cliente GitHub' });
+      return Response.json(
+        githubEmails.map((email) => ({ ...email, verified: email.verified && verified })),
+      );
+    return Response.json({ id: githubId, login: 'github-user', name: 'Cliente GitHub' });
   }) as typeof fetch;
   const app = express().use(cookieParser()).use('/api/auth/oauth', oauthRoutes(repo, request));
   const server = app.listen(0, '127.0.0.1');
@@ -84,6 +105,23 @@ test('OAuth HTTP: PKCE, state, callback, sesión privada, rechazo y correos veri
       headers: { Cookie: cookie },
     });
   try {
+    for (const signed of [
+      jwt.sign(
+        { provider: 'google', state: 'expired', verifier: 'v', returnTo: '/mi-cuenta' },
+        env.secret,
+        { expiresIn: -1, audience: 'ferremax-oauth', issuer: 'ferremax' },
+      ),
+      jwt.sign(
+        { provider: 'google', state: 'wrong', verifier: 'v', returnTo: '/mi-cuenta' },
+        'forged',
+        { audience: 'ferremax-oauth', issuer: 'ferremax' },
+      ),
+    ]) {
+      const before = calls;
+      const invalid = await callback('google', 'expired', 'ferremax_oauth=' + signed);
+      assert.match(invalid.headers.get('location')!, /oauth_error=failed/);
+      assert.equal(calls, before);
+    }
     const staffFlow = await start('google', true);
     const denied = await callback(
       'google',
@@ -114,6 +152,29 @@ test('OAuth HTTP: PKCE, state, callback, sesión privada, rechazo y correos veri
       assert.match(unverified.headers.get('location')!, /oauth_error=failed/);
       verified = true;
     }
+    // Google no puede elevar un correo externo sin confirmar su dominio Workspace.
+    process.env.OAUTH_ADMIN_EMAIL = 'owner@workspace.test';
+    profileEmail = 'owner@workspace.test';
+    const untrusted = await start('google');
+    const rejected = await callback('google', untrusted.state, untrusted.cookie);
+    assert.match(rejected.headers.get('location')!, /oauth_error=failed/);
+    hostedDomain = 'workspace.test';
+    const trusted = await start('google');
+    const accepted = await callback('google', trusted.state, trusted.cookie);
+    assert.equal(new URL(accepted.headers.get('location')!).pathname, '/admin/dashboard');
+    githubEmails = [
+      { email: 'unrelated@example.test', verified: true, primary: true },
+      { email: 'owner@workspace.test', verified: true, primary: false },
+    ];
+    const github = await start('github');
+    const linked = await callback('github', github.state, github.cookie);
+    // La identidad GitHub anterior conserva su cuenta; nunca se cambia por un correo nuevo.
+    assert.equal(new URL(linked.headers.get('location')!).pathname, '/mi-cuenta');
+    githubId = 67890;
+    const staffGithub = await start('github');
+    const acceptedGithub = await callback('github', staffGithub.state, staffGithub.cookie);
+    assert.equal(new URL(acceptedGithub.headers.get('location')!).pathname, '/admin/dashboard');
+    delete process.env.OAUTH_ADMIN_EMAIL;
   } finally {
     await new Promise<void>((r) => server.close(() => r()));
   }
