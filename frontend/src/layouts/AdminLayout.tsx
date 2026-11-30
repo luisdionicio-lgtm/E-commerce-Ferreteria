@@ -67,7 +67,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   if (!ready) return <Loading />;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/ingresar" replace />;
   if (!['ADMIN', 'EMPLOYEE'].includes(user.role)) return <Navigate to="/mi-cuenta" replace />;
   return (
     <div className="admin-shell">
@@ -130,7 +130,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               aria-label="Cerrar sesión"
               onClick={async () => {
                 await signOut();
-                navigate('/login');
+                navigate('/ingresar');
               }}
             >
               <LogOut size={17} />

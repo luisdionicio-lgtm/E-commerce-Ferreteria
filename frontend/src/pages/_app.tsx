@@ -6,7 +6,6 @@ import '../styles/global.css';
 import '../styles/ui-refinement.css';
 import '../styles/orders.css';
 import '../styles/home-redesign.css';
-import '../styles/staff-access.css';
 import '../styles/store-footer.css';
 import '../styles/catalog-redesign.css';
 import '../styles/offers-redesign.css';

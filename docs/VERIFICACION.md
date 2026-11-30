@@ -2,6 +2,8 @@
 
 ## Google, GitHub, perfil y panel — 30/11/2026
 
+- Ingreso unificado en `/ingresar` para los tres roles. Se retiraron el formulario y los enlaces de acceso separado del personal; `/login` redirige a `/ingresar`. La asignación de roles sigue exclusivamente en el servidor.
+
 - `npm test`: 19 pruebas aprobadas, una integración MySQL omitida en el comando genérico. `npm run test:mysql` con base aislada: 1/1 aprobada. Los datos locales de trabajo no se sobrescriben.
 - `npm run test:security`: pruebas de origen no autorizado, JWT con firma/algoritmo/emisor inválidos o vencidos, permisos de cliente y empleado, registro con rol inyectado, cookies HttpOnly/SameSite, revocación del refresh y límite de intentos. OAuth comprueba PKCE, estado manipulado/vencido, cancelación, correo no verificado y roles reservados. El personal de Google Workspace exige confirmación de su dominio.
 - Roles administrador/empleado y vinculación de ambos proveedores comprobados también con Prisma sobre MySQL real en base aislada; nombre y avatar persistidos y recuperados por refresh.

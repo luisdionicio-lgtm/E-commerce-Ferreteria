@@ -129,7 +129,7 @@ test('OAuth HTTP: PKCE, state, callback, sesión privada, rechazo y correos veri
       staffFlow.cookie,
       '&error=access_denied',
     );
-    assert.equal(new URL(denied.headers.get('location')!).pathname, '/login');
+    assert.equal(new URL(denied.headers.get('location')!).pathname, '/ingresar');
     for (const provider of ['google', 'github']) {
       const flow = await start(provider);
       const before = calls;

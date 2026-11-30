@@ -38,14 +38,14 @@ async function checkout(page: Page) {
 async function administrator(browser: Browser) {
   const context = await browser.newContext({ baseURL: 'http://localhost:5173' });
   const page = await context.newPage();
-  await page.goto('/login');
+  await page.goto('/ingresar');
   await page.getByLabel('Correo electrónico').fill('admin@ferremax.pe');
   await page.getByLabel('Contraseña', { exact: true }).fill('FerreMax2026!');
   const logged = page.waitForResponse(
     (response) =>
       response.url().endsWith('/api/auth/login') && response.request().method() === 'POST',
   );
-  await page.getByRole('button', { name: 'Ingresar al panel', exact: true }).click();
+  await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
   const session = await (await logged).json();
   await expect(page).toHaveURL(/admin\/dashboard/);
   return { context, page, token: session.accessToken as string };

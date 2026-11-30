@@ -44,8 +44,10 @@ test('Perfil social: nombre, foto e iniciales en tienda, cuenta y panel', async 
   }
 });
 
-test('Acceso del personal y panel: iconos, lectura, contraste y menú móvil', async ({ page }) => {
+test('Ingreso unificado y panel: iconos, lectura, contraste y menú móvil', async ({ page }) => {
   await page.goto('/login');
+  await expect(page).toHaveURL(/\/ingresar$/);
+  await expect(page.getByRole('link', { name: 'Acceso del personal', exact: true })).toHaveCount(0);
   for (const provider of ['Google', 'GitHub']) {
     const button = page.getByRole('link', { name: `Continuar con ${provider}`, exact: true });
     await expect(button).toBeVisible();
@@ -55,7 +57,7 @@ test('Acceso del personal y panel: iconos, lectura, contraste y menú móvil', a
   expect(loginAudit.violations).toEqual([]);
   await page.getByLabel('Correo electrónico').fill('admin@ferremax.pe');
   await page.getByLabel('Contraseña', { exact: true }).fill('FerreMax2026!');
-  await page.getByRole('button', { name: 'Ingresar al panel', exact: true }).click();
+  await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Vista general', exact: true })).toBeVisible();
   for (const width of [1440, 1024, 768, 375, 320]) {
     await page.setViewportSize({ width, height: 950 });

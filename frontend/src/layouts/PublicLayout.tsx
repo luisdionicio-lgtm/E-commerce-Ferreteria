@@ -191,7 +191,6 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           <Link to="/carrito">Mi carrito</Link>
           <Link to="/favoritos">Mis favoritos</Link>
           <Link to="/ofertas">Productos destacados</Link>
-          <Link to="/login">Acceso del personal</Link>
         </nav>
         <div className="footer-contact-row">
           <h2>Conversemos</h2>

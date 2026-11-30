@@ -339,33 +339,10 @@
 .admin-shell .sidebar :is(a, button):focus-visible {
   outline-color: #ffd400;
 }
-.customer-auth .social-auth-button,
-.staff-access .social-auth-button {
+.customer-auth .social-auth-button {
   text-decoration: none;
   color: #202420;
   font-size: 16px;
-}
-.staff-access .social-auth {
-  margin: 24px 0;
-}
-.staff-access .staff-access-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 16px;
-  margin-top: 24px;
-  border-radius: 10px;
-  background: #fff5c7;
-  color: #594c16;
-  border: 1px solid #e9dba3;
-}
-.staff-access .staff-access-note > svg {
-  flex: 0 0 auto;
-  margin-top: 2px;
-}
-.staff-access .staff-access-note p {
-  font-size: 14px;
-  line-height: 1.5;
 }
 @media (max-width: 1100px) {
   .admin-shell .admin-top {
@@ -542,12 +519,11 @@
 .admin-shell :is(input, select, textarea) {
   caret-color: #242d23;
 }
-:is(.customer-auth, .staff-access) label {
+.customer-auth label {
   color: #263026;
   font-size: 16px;
 }
-.customer-auth form > p,
-.staff-access .login-footer {
+.customer-auth form > p {
   color: #4d584e;
 }
 .user-avatar {

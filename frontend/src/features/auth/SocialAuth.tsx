@@ -7,18 +7,11 @@ const errors: Record<string, string> = {
   existing_account: 'Este correo ya tiene una cuenta. Usa tu método de acceso original.',
   failed: 'No se pudo completar el acceso. Vuelve a intentarlo.',
 };
-export function SocialAuth({
-  returnTo,
-  staff = false,
-}: {
-  returnTo?: string | null;
-  staff?: boolean;
-}) {
+export function SocialAuth({ returnTo }: { returnTo?: string | null }) {
   const [params] = useSearchParams();
   const error = errors[params.get('oauth_error') || ''];
   const query = new URLSearchParams();
   if (returnTo) query.set('volver', returnTo);
-  if (staff) query.set('entry', 'staff');
   const suffix = query.size ? '?' + query.toString() : '';
   return (
     <>

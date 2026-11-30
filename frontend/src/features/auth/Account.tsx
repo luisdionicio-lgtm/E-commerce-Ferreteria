@@ -118,7 +118,6 @@ export function CustomerAuth({ register = false }: { register?: boolean }) {
             {register ? 'Inicia sesión' : 'Crea una cuenta'}
           </Link>
         </p>
-        <Link to="/login">Acceso del personal</Link>
       </form>
     </section>
   );
@@ -205,7 +204,7 @@ export function Account() {
             </div>
           </section>
           {user.role !== 'CUSTOMER' && (
-            <section className="account-admin-access" aria-label="Acceso del personal">
+            <section className="account-admin-access" aria-label="Panel de gestión">
               <LayoutDashboard size={24} />
               <div>
                 <h2>Administración de la tienda</h2>

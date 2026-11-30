@@ -113,7 +113,6 @@ const transactionSchema = z.object({
   state: z.string(),
   verifier: z.string(),
   returnTo: z.string(),
-  entry: z.enum(['staff', 'customer']).optional(),
 });
 export function oauthRoutes(repo: Repository, request: typeof fetch = fetch) {
   const router = Router();
@@ -154,7 +153,6 @@ export function oauthRoutes(repo: Repository, request: typeof fetch = fetch) {
           state,
           verifier,
           returnTo: destination(req.query.volver),
-          entry: req.query.entry === 'staff' ? 'staff' : 'customer',
         },
         env.secret,
         { algorithm: 'HS256', expiresIn: '10m', audience: 'ferremax-oauth', issuer: 'ferremax' },
@@ -181,7 +179,6 @@ export function oauthRoutes(repo: Repository, request: typeof fetch = fetch) {
     wrap(async (req, res) => {
       res.set('Cache-Control', 'no-store').set('Referrer-Policy', 'no-referrer');
       res.clearCookie(cookieName, { ...cookie, maxAge: undefined });
-      let loginPath = '/ingresar';
       try {
         const provider = providerName.parse(req.params.provider);
         const transaction = transactionSchema.parse(
@@ -191,14 +188,13 @@ export function oauthRoutes(repo: Repository, request: typeof fetch = fetch) {
             issuer: 'ferremax',
           }),
         );
-        loginPath = transaction.entry === 'staff' ? '/login' : '/ingresar';
         ensure(
           transaction.provider === provider && req.query.state === transaction.state,
           'Solicitud de acceso inválida',
           400,
         );
         if (req.query.error) {
-          res.redirect(`${env.origin}${loginPath}?oauth_error=cancelled`);
+          res.redirect(`${env.origin}/ingresar?oauth_error=cancelled`);
           return;
         }
         const code = z.string().min(1).max(2048).parse(req.query.code);
@@ -295,7 +291,7 @@ export function oauthRoutes(repo: Repository, request: typeof fetch = fetch) {
         res.redirect(`${env.origin}${target}`);
       } catch (error: any) {
         const reason = error?.status === 409 ? 'existing_account' : 'failed';
-        res.redirect(`${env.origin}${loginPath}?oauth_error=${reason}`);
+        res.redirect(`${env.origin}/ingresar?oauth_error=${reason}`);
       }
     }),
   );

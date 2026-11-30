@@ -69,7 +69,7 @@ npm ci
 npm run dev
 ```
 
-Tienda: http://localhost:5173 · Crear cuenta: http://localhost:5173/registro · Ingreso de cliente: http://localhost:5173/ingresar · Personal: http://localhost:5173/login.
+Tienda: http://localhost:5173 · Crear cuenta: http://localhost:5173/registro · Ingreso de cliente: http://localhost:5173/ingresar · Todos los roles usan la misma pantalla de ingreso.
 
 Una cuenta registrada públicamente recibe siempre el rol `CUSTOMER`. Los roles `ADMIN` y `EMPLOYEE` acceden al panel con permisos validados en la API. Las contraseñas se cifran con bcrypt; la sesión utiliza JWT corto y refresh en cookie HttpOnly.
 
@@ -113,7 +113,7 @@ npm run dev
 
 Alternativa: `bash start-mac.sh`.
 
-Abre [la tienda](http://localhost:5173) y [el panel](http://localhost:5173/login). La API se ejecuta en `http://localhost:3001`. Mantén la terminal abierta; `Ctrl+C` detiene ambos procesos. La instalación inicial requiere internet; el demo no necesita servicios externos ni MySQL.
+Abre [la tienda](http://localhost:5173) y [el panel](http://localhost:5173/ingresar). La API se ejecuta en `http://localhost:3001`. Mantén la terminal abierta; `Ctrl+C` detiene ambos procesos. La instalación inicial requiere internet; el demo no necesita servicios externos ni MySQL.
 
 | Rol | Correo | Contraseña inicial |
 | --- | --- | --- |

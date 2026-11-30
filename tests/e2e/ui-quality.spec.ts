@@ -51,10 +51,10 @@ test('Mi cuenta: perfil, compra y administración separados y cabecera sin recor
     ];
     await route.fulfill({ response, json: data });
   });
-  await page.goto('/login');
+  await page.goto('/ingresar');
   await page.getByLabel('Correo electrónico').fill('admin@ferremax.pe');
   await page.getByLabel('Contraseña', { exact: true }).fill('FerreMax2026!');
-  await page.getByRole('button', { name: 'Ingresar al panel', exact: true }).click();
+  await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
   await expect(page).toHaveURL(/admin\/dashboard/);
   await expect(page.locator('.page-header h1')).toBeVisible();
   await expect(page.locator('.recent-sales small')).toHaveCount(2);

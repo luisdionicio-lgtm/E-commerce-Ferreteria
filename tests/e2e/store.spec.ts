@@ -96,13 +96,13 @@ test('Pedido web: envío, confirmación de venta y devolución de stock', async 
   await expect(
     page.getByRole('heading', { name: 'Tu proyecto ya está en marcha.', exact: true }),
   ).toBeVisible();
-  await page.goto('/login');
+  await page.goto('/ingresar');
   await page.getByLabel('Correo electrónico').fill('admin@ferremax.pe');
   await page.getByLabel('Contraseña', { exact: true }).fill('FerreMax2026!');
   const signedIn = page.waitForResponse(
     (r) => r.url().endsWith('/api/auth/login') && r.request().method() === 'POST',
   );
-  await page.getByRole('button', { name: 'Ingresar al panel', exact: true }).click();
+  await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
   expect((await signedIn).status()).toBe(200);
   await expect(page).toHaveURL(/admin\/dashboard/);
   await page.goto('/admin/pedidos');
@@ -173,10 +173,10 @@ test('Cliente: registro, protección de admin, búsqueda, filtros y carrito pers
 test('Administrador: acceso al dashboard, productos, proveedores y vencimientos', async ({
   page,
 }) => {
-  await page.goto('/login');
+  await page.goto('/ingresar');
   await page.getByLabel('Correo electrónico').fill('admin@ferremax.pe');
   await page.getByLabel('Contraseña', { exact: true }).fill('FerreMax2026!');
-  await page.getByRole('button', { name: 'Ingresar al panel', exact: true }).click();
+  await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
   await expect(page).toHaveURL(/admin\/dashboard/);
   await page.goto('/admin/productos');
   await expect(page.getByRole('heading', { name: 'Productos', exact: true })).toBeVisible();
