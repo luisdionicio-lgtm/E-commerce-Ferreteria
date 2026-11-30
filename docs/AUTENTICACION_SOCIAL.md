@@ -2,7 +2,7 @@
 
 El ingreso y registro de clientes ofrecen ambos proveedores. Express intercambia el código con PKCE, comprueba el estado con una cookie HttpOnly firmada de diez minutos y consulta el perfil y correo verificado. La identidad estable del proveedor se guarda en `OAuthAccount`; no se guardan tokens del proveedor. La sesión usa el mismo refresh HttpOnly y JWT corto que el acceso con contraseña.
 
-Las cuentas nuevas reciben `CUSTOMER`. No se vinculan automáticamente cuentas por coincidencia de correo: si ya existe una cuenta, debe usarse su método original. El acceso del personal conserva su formulario. La vinculación explícita de varias identidades a una cuenta no está implementada.
+Las cuentas nuevas reciben `CUSTOMER`, salvo los dos correos autorizados en `OAUTH_ADMIN_EMAIL` y `OAUTH_EMPLOYEE_EMAIL`, que reciben `ADMIN` y `EMPLOYEE`. Estos correos están reservados: no se registran con contraseña. El personal puede enlazar Google y GitHub cuando ambos devuelven el mismo correo verificado y ya existe una identidad social; una cuenta previa de contraseña nunca se adopta automáticamente. Para los clientes no se vinculan cuentas por coincidencia de correo: debe usarse su método original. El acceso del personal conserva su formulario. La vinculación explícita de varias identidades a una cuenta no está implementada.
 
 ## Configuración local
 
@@ -14,6 +14,8 @@ GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 GITHUB_ID=
 GITHUB_SECRET=
+OAUTH_ADMIN_EMAIL=
+OAUTH_EMPLOYEE_EMAIL=
 ```
 
 Mantener el `JWT_SECRET` aleatorio existente. No se usa NextAuth: `NEXTAUTH_URL` y `NEXTAUTH_SECRET` no son necesarios.
@@ -38,3 +40,7 @@ Aplicar las cinco migraciones con `npm run db:migrate` antes de atender solicitu
 `npm test` incluye pruebas de identidad estable, permisos, rechazo de coincidencias de correo, usuario desactivado, PKCE, state inválido, cancelación, correo no verificado y restauración de sesión con ambos proveedores simulados. El inicio de sesión real exige configuración de callback correcta y consentimiento del titular en Google/GitHub.
 
 Fuentes: [Google OAuth para servidores web](https://developers.google.com/identity/protocols/oauth2/web-server), [GitHub OAuth web flow](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps).
+
+## Personal autorizado
+
+Configurar en el archivo privado local y en el backend de Vercel `OAUTH_ADMIN_EMAIL` y `OAUTH_EMPLOYEE_EMAIL`. La asignación se realiza exclusivamente en el servidor tras comprobar la identidad del proveedor. Para usar GitHub, el correo autorizado debe estar agregado y verificado en esa cuenta (se prioriza el principal). No se solicita ni almacena la contraseña de Google/GitHub. El callback dirige al personal a `/admin/dashboard` y al cliente a `/mi-cuenta`, conservando destinos de compra permitidos. Los tres roles son administrador, empleado y cliente; no se limita la cantidad de clientes.

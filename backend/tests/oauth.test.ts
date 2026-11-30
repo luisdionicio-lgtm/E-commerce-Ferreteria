@@ -5,7 +5,7 @@ import cookieParser from 'cookie-parser';
 import { JsonRepository } from '../src/config/repository.js';
 import { seedData } from '../src/config/seed-data.js';
 import { oauthRoutes, socialLogin } from '../src/modules/auth/oauth.js';
-import { refresh } from '../src/modules/auth/auth.service.js';
+import { register, refresh } from '../src/modules/auth/auth.service.js';
 
 test('OAuth: identidad estable, cliente sin privilegios, correo existente y cuenta desactivada', async () => {
   const repo = new JsonRepository(await seedData());
@@ -60,10 +60,13 @@ test('OAuth HTTP: PKCE, state, callback, sesión privada, rechazo y correos veri
   const server = app.listen(0, '127.0.0.1');
   await new Promise<void>((r) => server.once('listening', r));
   const base = `http://127.0.0.1:${(server.address() as any).port}/api/auth/oauth`;
-  const start = async (provider: string) => {
-    const response = await fetch(`${base}/${provider}?volver=https://attacker.test`, {
-      redirect: 'manual',
-    });
+  const start = async (provider: string, staff = false) => {
+    const response = await fetch(
+      `${base}/${provider}?volver=https://attacker.test${staff ? '&entry=staff' : ''}`,
+      {
+        redirect: 'manual',
+      },
+    );
     assert.equal(response.status, 302);
     const location = new URL(response.headers.get('location')!);
     assert.equal(location.searchParams.get('code_challenge_method'), 'S256');
@@ -81,6 +84,14 @@ test('OAuth HTTP: PKCE, state, callback, sesión privada, rechazo y correos veri
       headers: { Cookie: cookie },
     });
   try {
+    const staffFlow = await start('google', true);
+    const denied = await callback(
+      'google',
+      staffFlow.state,
+      staffFlow.cookie,
+      '&error=access_denied',
+    );
+    assert.equal(new URL(denied.headers.get('location')!).pathname, '/login');
     for (const provider of ['google', 'github']) {
       const flow = await start(provider);
       const before = calls;
@@ -105,5 +116,58 @@ test('OAuth HTTP: PKCE, state, callback, sesión privada, rechazo y correos veri
     }
   } finally {
     await new Promise<void>((r) => server.close(() => r()));
+  }
+});
+
+test('OAuth personal: roles privados, ambos proveedores, reservas y separación de cuentas', async () => {
+  process.env.OAUTH_ADMIN_EMAIL = 'owner@example.test';
+  process.env.OAUTH_EMPLOYEE_EMAIL = 'employee@example.test';
+  const repo = new JsonRepository(await seedData());
+  try {
+    for (const [email, role] of [
+      ['owner@example.test', 'ADMIN'],
+      ['employee@example.test', 'EMPLOYEE'],
+    ] as const) {
+      await assert.rejects(
+        register(repo, { name: 'Cuenta falsa', email, password: 'Prueba2026Segura!' }),
+        /personal/,
+      );
+      const first = await socialLogin(repo, {
+        provider: 'google',
+        subject: email,
+        email,
+        name: 'Personal',
+      });
+      assert.equal(first.user.role, role);
+      const second = await socialLogin(repo, {
+        provider: 'github',
+        subject: email,
+        email: email.toUpperCase(),
+        name: 'Personal',
+      });
+      assert.equal(second.user.role, role);
+      assert.equal(second.user.id, first.user.id);
+      assert.equal((await refresh(repo, second.refresh)).user.role, role);
+    }
+    const customer = await socialLogin(repo, {
+      provider: 'github',
+      subject: 'ordinary',
+      email: 'ordinary@example.test',
+      name: 'Cliente',
+    });
+    assert.equal(customer.user.role, 'CUSTOMER');
+    // Una cuenta de contraseña antigua no se adopta aunque su correo esté autorizado ahora.
+    await assert.rejects(
+      socialLogin(repo, {
+        provider: 'google',
+        subject: 'fake-admin',
+        email: 'admin@ferremax.pe',
+        name: 'Intruso',
+      }),
+      /original/,
+    );
+  } finally {
+    delete process.env.OAUTH_ADMIN_EMAIL;
+    delete process.env.OAUTH_EMPLOYEE_EMAIL;
   }
 });

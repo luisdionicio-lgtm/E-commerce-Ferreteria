@@ -7,6 +7,7 @@ import { env } from '../../config/env.js';
 import type { Repository } from '../../shared/types.js';
 import { ensure } from '../../shared/errors.js';
 import { wrap } from '../../shared/http.js';
+import { staffRole } from './oauth-policy.js';
 import { session } from './auth.service.js';
 
 type Provider = 'google' | 'github';
@@ -20,23 +21,30 @@ export async function socialLogin(repo: Repository, identity: Identity) {
     if (account) {
       const user = await u.get('users', account.userId);
       ensure(user?.active, 'Cuenta no disponible', 403);
-      return session(u, user);
+      const role = staffRole(user.email);
+      if (role && user.role !== role) await u.update('users', user.id, { role });
+      return session(u, { ...user, ...(role ? { role } : {}) });
     }
     const email = identity.email.toLowerCase();
-    // No vincular cuentas por coincidencia de correo ni conceder roles del personal.
-    ensure(
-      !(await u.all('users')).some((u) => u.email.toLowerCase() === email),
-      'Usa el método original con el que creaste tu cuenta',
-      409,
-    );
-    const user = await u.create('users', {
-      id: randomUUID(),
-      name: identity.name,
-      email,
-      passwordHash,
-      role: 'CUSTOMER',
-      active: true,
-    });
+    const role = staffRole(email);
+    const existing = (await u.all('users')).find((user) => user.email.toLowerCase() === email);
+    // Solo las cuentas de personal autorizadas explícitamente pueden enlazar ambos proveedores.
+    // Exigir una identidad OAuth previa impide adoptar una cuenta creada con contraseña.
+    if (existing) {
+      const socialAccount = (await u.all('oauthAccounts')).some((a) => a.userId === existing.id);
+      ensure(role && socialAccount, 'Usa el método original con el que creaste tu cuenta', 409);
+      ensure(existing.active, 'Cuenta no disponible', 403);
+    }
+    const user = existing
+      ? await u.update('users', existing.id, { role })
+      : await u.create('users', {
+          id: randomUUID(),
+          name: identity.name,
+          email,
+          passwordHash,
+          role: role || 'CUSTOMER',
+          active: true,
+        });
     await u.create('oauthAccounts', {
       id: randomUUID(),
       provider: identity.provider,
@@ -73,6 +81,7 @@ const transactionSchema = z.object({
   state: z.string(),
   verifier: z.string(),
   returnTo: z.string(),
+  entry: z.enum(['staff', 'customer']).optional(),
 });
 export function oauthRoutes(repo: Repository, request: typeof fetch = fetch) {
   const router = Router();
@@ -108,7 +117,13 @@ export function oauthRoutes(repo: Repository, request: typeof fetch = fetch) {
       const state = randomBytes(32).toString('base64url');
       const verifier = randomBytes(48).toString('base64url');
       const transaction = jwt.sign(
-        { provider, state, verifier, returnTo: destination(req.query.volver) },
+        {
+          provider,
+          state,
+          verifier,
+          returnTo: destination(req.query.volver),
+          entry: req.query.entry === 'staff' ? 'staff' : 'customer',
+        },
         env.secret,
         { algorithm: 'HS256', expiresIn: '10m', audience: 'ferremax-oauth', issuer: 'ferremax' },
       );
@@ -134,6 +149,7 @@ export function oauthRoutes(repo: Repository, request: typeof fetch = fetch) {
     wrap(async (req, res) => {
       res.set('Cache-Control', 'no-store').set('Referrer-Policy', 'no-referrer');
       res.clearCookie(cookieName, { ...cookie, maxAge: undefined });
+      let loginPath = '/ingresar';
       try {
         const provider = providerName.parse(req.params.provider);
         const transaction = transactionSchema.parse(
@@ -143,13 +159,14 @@ export function oauthRoutes(repo: Repository, request: typeof fetch = fetch) {
             issuer: 'ferremax',
           }),
         );
+        loginPath = transaction.entry === 'staff' ? '/login' : '/ingresar';
         ensure(
           transaction.provider === provider && req.query.state === transaction.state,
           'Solicitud de acceso inválida',
           400,
         );
         if (req.query.error) {
-          res.redirect(`${env.origin}/ingresar?oauth_error=cancelled`);
+          res.redirect(`${env.origin}${loginPath}?oauth_error=cancelled`);
           return;
         }
         const code = z.string().min(1).max(2048).parse(req.query.code);
@@ -204,7 +221,10 @@ export function oauthRoutes(repo: Repository, request: typeof fetch = fetch) {
             .array(z.object({ email: z.email(), verified: z.boolean(), primary: z.boolean() }))
             .parse(await json('https://api.github.com/user/emails', { headers }));
           const email =
-            emails.find((e) => e.verified && e.primary) || emails.find((e) => e.verified);
+            emails.find((e) => e.verified && staffRole(e.email) === 'ADMIN') ||
+            emails.find((e) => e.verified && staffRole(e.email) === 'EMPLOYEE') ||
+            emails.find((e) => e.verified && e.primary) ||
+            emails.find((e) => e.verified);
           ensure(email, 'Necesitas un correo verificado', 403);
           identity = {
             provider,
@@ -222,10 +242,15 @@ export function oauthRoutes(repo: Repository, request: typeof fetch = fetch) {
           path: '/api/auth',
           maxAge: 7 * 86400000,
         });
-        res.redirect(`${env.origin}${destination(transaction.returnTo)}`);
+        const returnTo = destination(transaction.returnTo);
+        const target =
+          returnTo === '/mi-cuenta' && result.user.role !== 'CUSTOMER'
+            ? '/admin/dashboard'
+            : returnTo;
+        res.redirect(`${env.origin}${target}`);
       } catch (error: any) {
         const reason = error?.status === 409 ? 'existing_account' : 'failed';
-        res.redirect(`${env.origin}/ingresar?oauth_error=${reason}`);
+        res.redirect(`${env.origin}${loginPath}?oauth_error=${reason}`);
       }
     }),
   );

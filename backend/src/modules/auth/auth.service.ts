@@ -3,12 +3,18 @@ import jwt from 'jsonwebtoken';
 import { compare, hash } from 'bcryptjs';
 import type { Repository, Row, Unit } from '../../shared/types.js';
 import { ensure } from '../../shared/errors.js';
+import { staffRole } from './oauth-policy.js';
 import { env } from '../../config/env.js';
 export const publicUser = (u: Row) => ({ id: u.id, name: u.name, email: u.email, role: u.role });
 export async function register(
   repo: Repository,
   input: { name: string; email: string; password: string },
 ) {
+  ensure(
+    !staffRole(input.email),
+    'Esta cuenta del personal debe ingresar con Google o GitHub',
+    409,
+  );
   const passwordHash = await hash(input.password, 12);
   return repo.transaction(async (u) => {
     const email = input.email.trim().toLowerCase();

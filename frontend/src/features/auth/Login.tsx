@@ -1,3 +1,4 @@
+import { SocialAuth } from './SocialAuth';
 import { useState } from 'react';
 import { Link, useNavigate, Navigate } from '../../state/navigation';
 import { ArrowRight, LockKeyhole, Eye, EyeOff, ShieldCheck, ArrowUpRight } from 'lucide-react';
@@ -64,6 +65,7 @@ export default function Login() {
           </span>
           <h2>Bienvenido de nuevo.</h2>
           <p>Acceso del personal. Ingresa para tener todo bajo control.</p>
+          <SocialAuth staff />
           <label>
             Correo electrónico
             <input
@@ -103,14 +105,12 @@ export default function Login() {
             {busy ? 'Ingresando…' : 'Ingresar al panel'}
             <ArrowRight size={18} />
           </button>
-          <div className="demo-access">
-            <ShieldCheck size={18} />
-            <div>
-              <strong>Acceso de demostración</strong>
-              <span>admin@ferremax.pe</span>
-              <code>FerreMax2026!</code>
-              <small>Empleado: empleado@ferremax.pe / Empleado2026!</small>
-            </div>
+          <div className="staff-access-note">
+            <ShieldCheck size={20} aria-hidden="true" />
+            <p>
+              Tu cuenta determina tus permisos. Usa el correo autorizado para ingresar como
+              administrador o empleado.
+            </p>
           </div>
         </form>
         <small className="login-footer">Sesión protegida · Permisos según tu rol</small>
