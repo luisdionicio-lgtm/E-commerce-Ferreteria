@@ -1,5 +1,19 @@
 # Verificación de esta entrega
 
+## Google, GitHub, perfil y panel — 30/11/2026
+
+- `npm test`: 19 pruebas aprobadas, una integración MySQL omitida en el comando genérico. `npm run test:mysql` con base aislada: 1/1 aprobada. Los datos locales de trabajo no se sobrescriben.
+- `npm run test:security`: pruebas de origen no autorizado, JWT con firma/algoritmo/emisor inválidos o vencidos, permisos de cliente y empleado, registro con rol inyectado, cookies HttpOnly/SameSite, revocación del refresh y límite de intentos. OAuth comprueba PKCE, estado manipulado/vencido, cancelación, correo no verificado y roles reservados. El personal de Google Workspace exige confirmación de su dominio.
+- Roles administrador/empleado y vinculación de ambos proveedores comprobados también con Prisma sobre MySQL real en base aislada; nombre y avatar persistidos y recuperados por refresh.
+- Playwright contra la aplicación conectada a MySQL: 12/12 recorridos aprobados en Chrome. Incluye foto/nombre de Google y GitHub con perfiles simulados, alternativa de iniciales al fallar la imagen, iconos del acceso del personal y navegación móvil. Los tests de pagos restauran sus ventas.
+- Sin incidencias de la regla axe `color-contrast` en las vistas probadas; panel revisado a 320, 375, 768, 1024 y 1440 píxeles. La identidad del panel comparte amarillo/grafito y fuentes locales de la tienda.
+- `npm run format:check` y `npm run build`: aprobados. `npm audit`: cero vulnerabilidades conocidas en esta instalación. CI incorpora una auditoría que falla ante vulnerabilidades altas o críticas.
+- Revisión de archivos versionables y JavaScript público: sin secretos OAuth/JWT; `backend/.env` está ignorado y no versionado. No se guardan tokens del proveedor ni contraseñas de Google/GitHub.
+- Comprobación aislada de configuración de producción: cookies Secure/HttpOnly, retorno OAuth HTTPS y pagos desactivados. No equivale a una prueba de despliegue en Vercel/TiDB.
+- Acceso real: Google devolvió `redirect_uri_mismatch` hasta registrar `http://localhost:5173/api/auth/oauth/google/callback` en su cliente OAuth. GitHub llega al proveedor; consentimiento y retorno reales todavía pendientes de prueba con el titular. La configuración completa está en [Autenticación social](AUTENTICACION_SOCIAL.md).
+- En Vercel se deben configurar los secretos, correos autorizados, dominio definitivo y conexión TLS de TiDB; complementar el límite de intentos en memoria con límites compartidos del despliegue. Esta revisión local no es una prueba de carga ni una certificación de seguridad.
+
+
 ## Mis pedidos, Yape demo y preparación — 15/11/2026
 
 - Historial y detalle privados vinculados a la sesión. La prueba verifica aislamiento entre cuentas, rechazo de propiedad enviada por el cliente y conservación de nombre/precio tras editar el catálogo.

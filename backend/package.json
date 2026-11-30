@@ -13,7 +13,8 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "node --import tsx prisma/seed.ts",
-    "db:extend-catalog": "node --import tsx prisma/extend-catalog.ts"
+    "db:extend-catalog": "node --import tsx prisma/extend-catalog.ts",
+    "test:security": "node --import tsx --test tests/security.test.ts tests/oauth.test.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",

@@ -83,6 +83,12 @@ Verificación de la adaptación: 15 pruebas API/dominio/CRUD/pagos, 1 integraci�
 
 Tienda web y sistema de gestión para una ferretería. Next.js sirve las páginas por archivos y reenvía `/api` a Express. Los repositorios intercambiables JSON/MySQL mantienen la misma lógica de dominio. Interfaz en español, fotografías referenciales, diseño adaptable y formularios conectados a la API.
 
+## Ingreso con Google y GitHub
+
+Las pantallas de ingreso y registro incluyen ambos proveedores y muestran el nombre y foto del usuario autenticado. El personal autorizado recibe su rol en el servidor; los demás usuarios son clientes. La configuración privada, URLs de retorno y pasos para Vercel/TiDB están en [Autenticación social](docs/AUTENTICACION_SOCIAL.md). No necesitas compartir tu contraseña de Google/GitHub.
+
+`npm run test:security` verifica permisos, tokens, cookies, límites y protección OAuth. El [registro de verificación](docs/VERIFICACION.md) diferencia las pruebas locales del consentimiento real pendiente en los proveedores.
+
 ## Abrir en Visual Studio Code
 
 1. Extrae el ZIP completo. Abre la carpeta `ferremax` que contiene este README y el `package.json` principal.
