@@ -206,7 +206,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} FerreMax · Proyecto académico de e-commerce</span>
-          <span>Imágenes y precios referenciales · Pagos en modo demostración</span>
+          <span>Imágenes y precios referenciales · Pedidos sujetos a confirmación</span>
           <a href="#store-content">
             Volver al contenido <ArrowUp size={16} aria-hidden="true" />
           </a>
