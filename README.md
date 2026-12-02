@@ -34,6 +34,25 @@ Frontend y backend comparten un proyecto Vercel. DuckDNS resuelve hacia Vercel; 
 
 El servidor determina ADMIN, EMPLOYEE o CUSTOMER a partir de la identidad verificada y la configuración privada. El perfil muestra nombre y foto del proveedor. Carrito y favoritos de cuentas autenticadas se guardan en TiDB; el navegador conserva una caché y cambios pendientes de sincronización. Los visitantes usan almacenamiento local temporal.
 
+## Guion para preparar la presentación PPT
+
+Esta sección cubre los apartados **B. Diseño técnico** y **C. Presentación** de la consigna. Usar el [guion completo de 8–10 minutos](docs/PRESENTACION_SEMANA_16.md) como base para elaborar la PPT; los diagramas están disponibles en PNG y SVG, sin credenciales ni datos privados.
+
+| Diapositiva | Contenido y evidencia |
+| --- | --- |
+| 1. Problema y objetivo | Ferretería que necesita catálogo, pedidos e inventario por lotes; alcance académico de FerreMax. |
+| 2. Funciones y roles | Tienda, cuenta, carrito/favoritos, pedidos y panel; CUSTOMER por defecto, personal autorizado en servidor. |
+| 3. Modelo E-R — B.1 | [MER completo](docs/diagramas/01-modelo-er.png). Explicar Category–Product, Purchase–InventoryLot y Order–Sale con sus claves y relaciones; [detalle del modelo](docs/MODELO_ER.md). |
+| 4. Arquitectura — B.2 | [Arquitectura cloud](docs/diagramas/05-arquitectura-cloud.png): navegador → Next.js/Express en Vercel → Prisma → TiDB; DuckDNS resuelve el dominio y Google/GitHub aportan identidad. |
+| 5. Elección tecnológica — B.3 | Base **relacional** por relaciones, restricciones y transacciones de venta/inventario. TiDB Cloud ofrece compatibilidad MySQL y conexión HTTPS para producción; MySQL Docker sirve al desarrollo. JSON es solo una alternativa local. [Tecnologías](docs/diagramas/06-tecnologias.png). |
+| 6. Flujo cliente-servidor — C.2 | [Secuencia](docs/diagramas/03-flujo-cliente-servidor.png): React solicita `/api`, Express valida sesión/datos/permisos, el servicio opera con Prisma y devuelve JSON; React actualiza la vista. En local Next reenvía a Express:3001; en Vercel `/api/*` integra Express en una función del mismo proyecto. |
+| 7. Demostración en vivo — C.1 | Entrar, buscar un producto, añadirlo al carrito, recargar, crear un pedido y mostrarlo en Mis pedidos; personal autorizado lo consulta en el panel. Coordinar datos de prueba y evitar confirmar ventas que alteren stock real. Producción tiene pagos desactivados; una demo QR se realiza únicamente en un entorno local de pruebas. |
+| 8. Autenticación y seguridad | [OAuth Google/GitHub](docs/diagramas/07-autenticacion-oauth.png): PKCE, estado, correo verificado, roles, perfil y cookies HttpOnly/Secure. Probar que un cliente no accede al panel. |
+| 9. Desafíos y soluciones — C.3 | Retorno OAuth incorrecto → callbacks exactos; backend serverless → API del mismo origen; TiDB → adaptador HTTPS y transacciones protegidas; recarga del carrito → persistencia por cuenta y recuperación de cambios pendientes. [Explicación y pruebas](docs/VERIFICACION.md). |
+| 10. Resultados y cierre | Pruebas API, integración relacional, navegador y contraste; mostrar GitHub Actions, [repositorio](https://github.com/luisdionicio-lgtm/E-commerce-Ferreteria) y [web desplegada](https://ferremax-luisdb.duckdns.org). Indicar límites: sin cobros automáticos, SUNAT ni recuperación de contraseña. |
+
+Para exponer, preparar una cuenta cliente y otra de personal autorizado, usar datos ficticios y no mostrar archivos `.env`, secretos ni conexiones privadas. Comprobar las ejecuciones más recientes de GitHub Actions antes de citar resultados; las capturas locales históricas no sustituyen la demostración de producción. Quien quiera realizar pruebas debe coordinarlas con el propietario.
+
 ## Evidencia técnica: diagramas del proyecto
 
 Los siguientes diagramas documentan la implementación de FerreMax para el curso de Desarrollo Web Avanzado. Las imágenes 05–07 documentan la producción; las imágenes 01–04 explican el modelo de datos y los flujos locales.
@@ -346,9 +365,9 @@ Se aplicaron [emil-design-eng](https://github.com/emilkowalski/skills), `fronten
 
 ## Alcance de esta entrega
 
-Es una **versión funcional local**, con frontend y backend reales y datos ficticios. Incluye pago QR demo y revisión manual configurable, sin integración bancaria automática. No incluye subida de archivos, correo/SMS/WhatsApp automático, SUNAT, múltiples sucursales, reservas de stock, pruebas de carga, integración contable ni despliegue. En ventas directas, elegir Yape/tarjeta solo registra el medio; en pedidos, los pagos siguen el flujo documentado de simulación o verificación manual. No se realizan cobros reales en el modo demo.
+Es una **versión full stack desplegada**, con frontend y backend reales y datos ficticios. Incluye pago QR demo y revisión manual configurable, sin integración bancaria automática. No incluye subida de archivos, correo/SMS/WhatsApp automático, SUNAT, múltiples sucursales, reservas de stock, pruebas de carga, integración contable. En ventas directas, elegir Yape/tarjeta solo registra el medio; en pedidos, los pagos siguen el flujo documentado de simulación o verificación manual. No se realizan cobros reales en el modo demo.
 
-Antes de publicar: configura MySQL, HTTPS, secretos, respaldos y cuentas propias; retira las credenciales demo visibles del login; agrega tus datos comerciales, fotografías, políticas y procesos de pago/comprobantes. `NODE_ENV=production` exige MySQL, un secreto fuerte y `FRONTEND_URL` HTTPS. `npm start` inicia Express; `npm run start:web` inicia Next. Son servicios separados y Next reenvía `/api` al backend configurado en `API_ORIGIN`. En nube utiliza `npm run db:migrate` para aplicar las migraciones versionadas; la guía de despliegue explica bases vacías y bases existentes.
+En producción se utilizan Vercel, TiDB, HTTPS, secretos privados y cuentas OAuth autorizadas; las cuentas demo están desactivadas. Antes de un uso comercial, completar datos comerciales, políticas, fotografías autorizadas, respaldos y procesos de pago/comprobantes. `NODE_ENV=production` exige persistencia relacional, un secreto fuerte y `FRONTEND_URL` HTTPS. En local, `npm start` inicia Express y `npm run start:web` inicia Next; Next reenvía `/api` al backend configurado en `API_ORIGIN`. En Vercel ambos se integran en un proyecto. Consultar [DESPLIEGUE.md](docs/DESPLIEGUE.md) para las migraciones versionadas y la variante HTTPS de TiDB.
 
 ## Solución rápida de problemas
 
