@@ -265,3 +265,15 @@ model OAuthAccount {
  @@unique([provider, subject])
  @@index([userId])
 }
+
+// Serializa las escrituras de dominio cuando se usa TiDB con READ COMMITTED.
+model TransactionLock {
+ id String @id
+ version Int @default(0)
+}
+
+model RateLimit {
+ id String @id
+ hits Int
+ resetAt String
+}

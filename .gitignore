@@ -15,3 +15,7 @@ backend/data/
 .DS_Store
 # Archivo antiguo sin uso; las imágenes actuales son fotografías web referenciales.
 frontend/public/images/ferremax-drill-pro.png
+
+.vercel/
+.vercel
+.env*

@@ -11,6 +11,14 @@ if (
 if (production && driver === 'json') throw new Error('Usa MySQL para producción');
 if (production && !process.env.FRONTEND_URL?.startsWith('https://'))
   throw new Error('FRONTEND_URL debe usar HTTPS en producción');
+if (process.env.DB_FLAVOR && !['mysql', 'tidb'].includes(process.env.DB_FLAVOR))
+  throw new Error('DB_FLAVOR debe ser mysql o tidb');
+if (
+  production &&
+  process.env.DB_FLAVOR === 'tidb' &&
+  new URL(process.env.DATABASE_URL || '').searchParams.get('sslaccept') !== 'strict'
+)
+  throw new Error('TiDB en producción requiere TLS verificado: sslaccept=strict');
 export const env = {
   port: Number(process.env.PORT || 3001),
   production,

@@ -1,4 +1,5 @@
 import express from 'express';
+import { AuthLimitStore } from './middlewares/auth-limit-store.js';
 import { oauthRoutes } from './modules/auth/oauth.js';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -46,6 +47,7 @@ export function createApp(repo: Repository, options: { payments?: PaymentConfig 
     maxAge: 7 * 86400000,
   };
   const loginLimit = rateLimit({
+    ...(env.production ? { store: new AuthLimitStore(repo) } : {}),
     windowMs: 15 * 60 * 1000,
     limit: 25,
     standardHeaders: 'draft-7',

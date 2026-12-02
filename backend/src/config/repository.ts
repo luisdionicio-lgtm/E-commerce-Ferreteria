@@ -76,6 +76,7 @@ export class JsonRepository implements Repository {
 }
 const model: Record<Table, string> = {
   oauthAccounts: 'oAuthAccount',
+  rateLimits: 'rateLimit',
   users: 'user',
   categories: 'category',
   products: 'product',
@@ -115,8 +116,9 @@ class PrismaUnit implements Unit {
 }
 export async function createRepository(): Promise<Repository> {
   if (env.driver === 'json') return JsonRepository.open(resolve('data', 'store.json'));
-  const { PrismaClient } = await import('@prisma/client');
-  const db = new PrismaClient();
+  const tidb = process.env.DB_FLAVOR === 'tidb';
+  const { databaseClient } = await import('./database.js');
+  const db = await databaseClient();
   await db.$connect();
   return {
     close: () => db.$disconnect(),
@@ -124,11 +126,22 @@ export async function createRepository(): Promise<Repository> {
     transaction: async (fn) => {
       for (let i = 0; i < 3; i++) {
         try {
-          return await db.$transaction((tx: Prisma.TransactionClient) => fn(new PrismaUnit(tx)), {
-            isolationLevel: 'Serializable',
-            maxWait: 5000,
-            timeout: 15000,
-          });
+          return await db.$transaction(
+            async (tx: Prisma.TransactionClient) => {
+              if (tidb) {
+                const locked =
+                  await tx.$executeRaw`UPDATE TransactionLock SET version = version + 1 WHERE id = 'store'`;
+                if (locked !== 1)
+                  throw new Error('Falta aplicar la migración de bloqueo transaccional');
+              }
+              return fn(new PrismaUnit(tx));
+            },
+            {
+              isolationLevel: tidb ? 'ReadCommitted' : 'Serializable',
+              maxWait: 5000,
+              timeout: 15000,
+            },
+          );
         } catch (e: any) {
           if (e.code !== 'P2034' || i === 2) throw e;
         }

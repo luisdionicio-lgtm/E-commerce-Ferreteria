@@ -1,5 +1,6 @@
 export type Table =
   | 'oauthAccounts'
+  | 'rateLimits'
   | 'users'
   | 'categories'
   | 'products'
