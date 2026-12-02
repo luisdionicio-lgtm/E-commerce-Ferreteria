@@ -183,11 +183,14 @@ test('OAuth HTTP: PKCE, state, callback, sesión privada, rechazo y correos veri
 test('OAuth personal: roles privados, ambos proveedores, reservas y separación de cuentas', async () => {
   process.env.OAUTH_ADMIN_EMAIL = 'owner@example.test';
   process.env.OAUTH_EMPLOYEE_EMAIL = 'employee@example.test';
+  process.env.OAUTH_ADMIN_EMAILS = ' Second@workspace.test, third@gmail.com, ';
   const repo = new JsonRepository(await seedData());
   try {
     for (const [email, role] of [
       ['owner@example.test', 'ADMIN'],
       ['employee@example.test', 'EMPLOYEE'],
+      ['second@workspace.test', 'ADMIN'],
+      ['third@gmail.com', 'ADMIN'],
     ] as const) {
       await assert.rejects(
         register(repo, { name: 'Cuenta falsa', email, password: 'Prueba2026Segura!' }),
@@ -210,13 +213,23 @@ test('OAuth personal: roles privados, ambos proveedores, reservas y separación 
       assert.equal(second.user.id, first.user.id);
       assert.equal((await refresh(repo, second.refresh)).user.role, role);
     }
-    const customer = await socialLogin(repo, {
-      provider: 'github',
-      subject: 'ordinary',
-      email: 'ordinary@example.test',
-      name: 'Cliente',
-    });
-    assert.equal(customer.user.role, 'CUSTOMER');
+    for (const provider of ['google', 'github'] as const) {
+      const customerRepo = new JsonRepository(await seedData());
+      for (const email of [
+        'ordinary@gmail.com',
+        'unlisted@workspace.test',
+        'second+test@workspace.test',
+        'second@workspace.test.attacker.test',
+      ]) {
+        const customer = await socialLogin(customerRepo, {
+          provider,
+          subject: provider + email,
+          email,
+          name: 'Cliente',
+        });
+        assert.equal(customer.user.role, 'CUSTOMER');
+      }
+    }
     // Una cuenta de contraseña antigua no se adopta aunque su correo esté autorizado ahora.
     await assert.rejects(
       socialLogin(repo, {
@@ -230,5 +243,6 @@ test('OAuth personal: roles privados, ambos proveedores, reservas y separación 
   } finally {
     delete process.env.OAUTH_ADMIN_EMAIL;
     delete process.env.OAUTH_EMPLOYEE_EMAIL;
+    delete process.env.OAUTH_ADMIN_EMAILS;
   }
 });

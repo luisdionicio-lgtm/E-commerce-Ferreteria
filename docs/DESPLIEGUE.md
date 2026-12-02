@@ -71,3 +71,7 @@ Se conservaron las URLs del proyecto anterior. El Client ID público de GitHub c
 No hay una pasarela bancaria automática ni recuperación/verificación de contraseña por correo. Producción usa pagos desactivados y permite pedidos sujetos a coordinación. El modo manual exige QR comercial auténtico y revisión humana. Los visitantes guardan carrito y favoritos temporalmente en su navegador; las cuentas autenticadas los sincronizan con TiDB. La caché local y cambios pendientes permiten recuperar una recarga rápida; no contienen tokens de sesión.
 
 Ver [arquitectura e imágenes](ARQUITECTURA_DESPLIEGUE.md) y [registro de pruebas](VERIFICACION.md).
+
+## Administradores adicionales
+
+`OAUTH_ADMIN_EMAIL` conserva al propietario. `OAUTH_ADMIN_EMAILS` permite autorizar administradores adicionales con correos exactos separados por comas. Se configura exclusivamente en el servidor local y en Vercel; cambiarlo requiere desplegar y volver a iniciar sesión. No admite comodines ni concede permisos por pertenecer a una institución. `OAUTH_EMPLOYEE_EMAIL` conserva al empleado autorizado. Las demás cuentas nuevas de Google/GitHub reciben CUSTOMER. Solo el propietario debe autorizar cambios de rol; el registro público nunca acepta privilegios. Los secretos y la lista privada se mantienen fuera de Git.

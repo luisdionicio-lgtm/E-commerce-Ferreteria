@@ -2,7 +2,7 @@
 
 El ingreso y registro de clientes ofrecen ambos proveedores. Express intercambia el código con PKCE, comprueba el estado con una cookie HttpOnly firmada de diez minutos y consulta el perfil y correo verificado. La identidad estable del proveedor se guarda en `OAuthAccount`; no se guardan tokens del proveedor. La sesión usa el mismo refresh HttpOnly y JWT corto que el acceso con contraseña.
 
-Las cuentas nuevas reciben `CUSTOMER`, salvo los dos correos autorizados en `OAUTH_ADMIN_EMAIL` y `OAUTH_EMPLOYEE_EMAIL`, que reciben `ADMIN` y `EMPLOYEE`. Estos correos están reservados: no se registran con contraseña. El personal puede enlazar Google y GitHub cuando ambos devuelven el mismo correo verificado y ya existe una identidad social; una cuenta previa de contraseña nunca se adopta automáticamente. Para los clientes no se vinculan cuentas por coincidencia de correo: debe usarse su método original. Todos los roles ingresan desde `/ingresar`; el acceso separado del personal se retiró. `/login` redirige a la pantalla unificada. La vinculación explícita de varias identidades a una cuenta no está implementada.
+Las cuentas nuevas reciben `CUSTOMER`, salvo los correos autorizados en `OAUTH_ADMIN_EMAIL`, `OAUTH_ADMIN_EMAILS` y `OAUTH_EMPLOYEE_EMAIL`, que reciben `ADMIN` y `EMPLOYEE`. Estos correos están reservados: no se registran con contraseña. El personal puede enlazar Google y GitHub cuando ambos devuelven el mismo correo verificado y ya existe una identidad social; una cuenta previa de contraseña nunca se adopta automáticamente. Para los clientes no se vinculan cuentas por coincidencia de correo: debe usarse su método original. Todos los roles ingresan desde `/ingresar`; el acceso separado del personal se retiró. `/login` redirige a la pantalla unificada. La vinculación explícita de varias identidades a una cuenta no está implementada.
 
 ## Configuración local
 
@@ -50,3 +50,7 @@ Configurar en el archivo privado local y en el backend de Vercel `OAUTH_ADMIN_EM
 La sesión devuelve el nombre y avatar del proveedor. El perfil se actualiza al ingresar; solo se admiten fotos HTTPS de Googleusercontent y GitHubusercontent. La interfaz usa iniciales si falta la foto o no carga. Los tokens del proveedor no se guardan ni se envían al frontend. Para asignar un rol de personal con Google, Gmail es admisible y un correo de organización requiere que Google confirme su dominio Workspace (`hd`).
 
 En producción los límites de autenticación se persisten en TiDB y se comparten entre instancias. En desarrollo se utiliza memoria del proceso.
+
+## Administradores adicionales
+
+`OAUTH_ADMIN_EMAIL` conserva al propietario. `OAUTH_ADMIN_EMAILS` permite autorizar administradores adicionales con correos exactos separados por comas. Se configura exclusivamente en el servidor local y en Vercel; cambiarlo requiere desplegar y volver a iniciar sesión. No admite comodines ni concede permisos por pertenecer a una institución. `OAUTH_EMPLOYEE_EMAIL` conserva al empleado autorizado. Las demás cuentas nuevas de Google/GitHub reciben CUSTOMER. Solo el propietario debe autorizar cambios de rol; el registro público nunca acepta privilegios. Los secretos y la lista privada se mantienen fuera de Git.
