@@ -113,6 +113,18 @@ Tienda web y sistema de gestión para una ferretería. Next.js sirve las página
 
 Las pantallas de ingreso y registro incluyen ambos proveedores y muestran el nombre y foto del usuario autenticado. El personal autorizado recibe su rol en el servidor; los demás usuarios son clientes. La configuración privada, URLs de retorno y pasos para Vercel/TiDB están en [Autenticación social](docs/AUTENTICACION_SOCIAL.md). No necesitas compartir tu contraseña de Google/GitHub.
 
+### Roles y cuentas para realizar pruebas
+
+- **Cliente (`CUSTOMER`):** las cuentas nuevas que ingresan con Google o GitHub reciben este rol por defecto. Pueden usar catálogo, carrito, favoritos y sus pedidos; no obtienen acceso administrativo.
+- **Empleado (`EMPLOYEE`):** requiere autorización explícita del propietario y dispone de los permisos operativos descritos en [Permisos](#permisos).
+- **Administrador (`ADMIN`):** reservado al propietario y a las cuentas que este autorice expresamente. Conocer el enlace, pertenecer a Tecsup o registrarse no concede este rol.
+
+La configuración privada del servidor conserva al propietario en `OAUTH_ADMIN_EMAIL`, admite administradores adicionales separados por comas en `OAUTH_ADMIN_EMAILS` y al empleado autorizado en `OAUTH_EMPLOYEE_EMAIL`. Se comparan correos exactos verificados, sin comodines; Google exige confirmar el dominio Workspace para correos institucionales. En GitHub, el correo autorizado debe estar agregado y verificado en la cuenta. No se solicita la contraseña del proveedor.
+
+Las listas reales y los secretos se mantienen fuera de Git y se configuran en el entorno local y en Vercel. Un cambio de configuración requiere un nuevo despliegue y volver a iniciar sesión para aplicar la autorización OAuth. Una cuenta de contraseña existente no se vincula automáticamente a un proveedor por coincidir su correo. Consulta [la guía de autenticación](docs/AUTENTICACION_SOCIAL.md) para los detalles.
+
+**Si quieres realizar pruebas, avisa al propietario para coordinarlas.** Puedes acceder a la [web publicada](https://ferremax-luisdb.duckdns.org); cualquier acceso como empleado o administrador requiere su autorización. Las cuentas demo están desactivadas en producción y los pagos reales no están habilitados.
+
 `npm run test:security` verifica permisos, tokens, cookies, límites y protección OAuth. El [registro de verificación](docs/VERIFICACION.md) documenta pruebas locales, integración TiDB y los inicios de sesión reales con ambos proveedores en producción.
 
 ## Abrir en Visual Studio Code
