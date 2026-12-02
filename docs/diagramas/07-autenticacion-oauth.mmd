@@ -1,0 +1,20 @@
+sequenceDiagram
+  actor User as Usuario
+  participant Web as FerreMax HTTPS
+  participant OAuth as Google o GitHub
+  participant DB as TiDB Cloud
+  User->>Web: Continuar con Google o GitHub
+  Web->>Web: Estado aleatorio y PKCE
+  Web-->>User: Cookie OAuth HttpOnly + redirección
+  User->>OAuth: Identificación y consentimiento
+  OAuth-->>Web: Callback del dominio con código y estado
+  Web->>Web: Validar estado, expiración y proveedor
+  Web->>OAuth: Intercambiar código y consultar perfil
+  OAuth-->>Web: ID estable, nombre, foto y correo verificado
+  Web->>DB: Buscar identidad y asignar rol autorizado
+  DB-->>Web: Usuario y sesión persistente
+  Web-->>User: Cookie Secure HttpOnly + destino por rol
+  User->>Web: Consultar cuenta o panel
+  Web->>DB: Validar sesión y permisos
+  DB-->>Web: Datos autorizados
+  Web-->>User: Nombre y foto e iniciales si no carga la imagen

@@ -1,5 +1,22 @@
 # Verificación de esta entrega
 
+## Producción Vercel, TiDB y DuckDNS — 02/12/2026
+
+- Dominio público HTTPS: https://ferremax-luisdb.duckdns.org. API `/api/health`: HTTP 200, `ok: true`, `driver: mysql`, `mode: production`. Certificado validado sin excepciones TLS. DNS público A `76.76.21.21`; no se modifica el dominio del proyecto anterior.
+- TiDB: base independiente `ferremax`, ocho migraciones versionadas aplicadas, catálogo de 48 productos y cuentas demo desactivadas. Aplicación con usuario de privilegios mínimos; migración con credenciales separadas. `marketplace_lab15` conservada.
+- `npm test`: 21 aprobadas; integración relacional omitida en el comando genérico. Integración real contra `ferremax_course_verify_cloud`: 1/1 aprobada (~53 s), incluyendo concurrencia, rollback, inventario y pagos. Nunca se usa producción para esa suite.
+- Playwright/Chrome contra MySQL local: 13/13 recorridos aprobados (~52 s). Incluye carrito y favoritos recuperados en otro navegador, recarga inmediata tras cambiar cantidades, logout, OAuth/perfil, contraste, formularios, permisos, compra, revisión de pagos, entrega y reversión. Los pagos demo se prueban solo fuera de producción.
+- Compilación de backend y las 32 páginas Next, comprobación Prettier y `git diff --check`: correctos. `npm audit --audit-level=high`: cero vulnerabilidades reportadas. Revisión de archivos versionables contra los secretos privados de despliegue: sin coincidencias.
+- Prueba directa sobre producción: registro CUSTOMER, catálogo completo, cuenta cliente rechazada en admin (403), JWT manipulado rechazado (401), escritura de origen ajeno rechazada (403), preferencias privadas persistidas y recuperadas tras otro login, cookie Secure/HttpOnly y cuentas demo rechazadas (401).
+- Google real: retorno completo bajo DuckDNS, Gmail del propietario reconocido como Administrador y cuenta institucional reconocida como Empleado. Nombre y perfil visibles en el panel.
+- GitHub real: retorno completo bajo DuckDNS, perfil `LuisDB` y rol Empleado visibles; identidad vinculada al personal autorizado. Client ID comprobado `Ov23linT15Rx4nFANXEi`. Sin ampliar scopes ni habilitar comodines; se preservan los callbacks anteriores.
+- Retornos de ambos proveedores verificados por HTTP: dominio canónico exacto, PKCE S256 y cookie OAuth Secure/HttpOnly. Las URLs se guardaron en Google Cloud y GitHub con aprobación del titular.
+- Nuevos diagramas PNG/SVG inspeccionados: arquitectura cloud, tecnologías y autenticación OAuth; MER regenerado desde Prisma incluyendo preferencias y controles cloud. README con enlaces públicos e imágenes.
+
+Límites: estas pruebas no certifican ausencia de vulnerabilidades ni sustituyen pruebas de penetración o carga. No hay cobros automáticos, recuperación de contraseña ni correo transaccional. Los secretos compartidos en conversaciones deben rotarse desde los proveedores y actualizarse en el servidor; `.gitignore` evita publicarlos en Git, pero no revoca valores previamente compartidos.
+
+Las secciones siguientes conservan la evidencia histórica local; los pendientes de despliegue descritos allí quedan sustituidos por este registro y por [DESPLIEGUE.md](DESPLIEGUE.md).
+
 ## Google, GitHub, perfil y panel — 30/11/2026
 
 - Ingreso unificado en `/ingresar` para los tres roles. Se retiraron el formulario y los enlaces de acceso separado del personal; `/login` redirige a `/ingresar`. La asignación de roles sigue exclusivamente en el servidor.

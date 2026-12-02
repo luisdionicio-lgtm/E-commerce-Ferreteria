@@ -1,80 +1,73 @@
-# Despliegue: Next.js + Express + MySQL
+# Despliegue: Vercel + TiDB Cloud + DuckDNS
 
-El estudiante decidió posponer el despliegue en nube el 14 de noviembre de 2026. Esta etapa se limita a la versión funcional local, pruebas, documentación y repositorio. No se han creado recursos públicos.
+Actualizado el 2 de diciembre de 2026.
 
-## Estado y URLs
+| Recurso | Dirección / configuración |
+| --- | --- |
+| Tienda | https://ferremax-luisdb.duckdns.org |
+| Acceso unificado | https://ferremax-luisdb.duckdns.org/ingresar |
+| API | https://ferremax-luisdb.duckdns.org/api/health |
+| Alias Vercel | https://ferremax-luisdb.vercel.app |
+| Proyecto Vercel | `ferremax-luisdb`, raíz `frontend`, rama `main` |
+| Base de producción | `ferremax` en TiDB Cloud; conexión privada |
+| DNS | A `ferremax-luisdb.duckdns.org` → `76.76.21.21` |
 
-| Servicio | Estado de esta entrega | URL |
-| --- | --- | --- |
-| Frontend Next.js local | Verificar con `npm run dev` | http://localhost:5173 |
-| API Express local | Verificar `/api/health` | http://localhost:3001/api/health |
-| Frontend público | Pendiente de vincular cuenta de hosting | No asignada |
-| API pública | Pendiente de vincular cuenta de hosting | No asignada |
-| MySQL en nube | Pendiente de provisionar credenciales | No registrar la URL privada en Git |
+Vercel ejecuta Next.js y Express en un único proyecto. La ruta `frontend/src/pages/api/[...path].ts` integra Express como función Node; no se requiere Render. El navegador usa `/api` en el mismo origen. La base no se ejecuta en Docker en producción; Docker MySQL queda para desarrollo local.
 
-Una configuración lista para desplegar no equivale a una aplicación ya desplegada. El criterio de nube del curso solo se cierra después de comprobar las URLs públicas con base persistente.
+## Variables privadas
 
-## Opción propuesta
+Configurar únicamente en el servidor de Vercel: `DATA_DRIVER=mysql`, `DB_FLAVOR=tidb`, `DATABASE_URL` con TLS estricto, `JWT_SECRET` aleatorio, `FRONTEND_URL=https://ferremax-luisdb.duckdns.org`, `TRUST_PROXY=1`, `PAYMENT_MODE=disabled`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_ID`, `GITHUB_SECRET`, `OAUTH_ADMIN_EMAIL` y `OAUTH_EMPLOYEE_EMAIL`. `NODE_ENV=production` lo proporciona Vercel.
 
-Los pagos demo están prohibidos en producción. Antes de publicar, usa `PAYMENT_MODE=disabled`, o configura el modo `manual` con el QR comercial auténtico y el procedimiento de revisión descrito en [PAGOS_YAPE.md](PAGOS_YAPE.md). No publiques credenciales ni declares una confirmación bancaria automática: no existe esa integración en esta entrega.
+No usar prefijos `NEXT_PUBLIC_` para secretos. Los archivos `.env*` privados y `.vercel` están ignorados por Git y excluidos del despliegue como archivos. La aplicación usa su autenticación Express/JWT; no utiliza NextAuth ni necesita `NEXTAUTH_URL` o `NEXTAUTH_SECRET`.
 
-Frontend en Vercel, API en Render y MySQL administrado accesible desde la API, por ejemplo Railway. Se pueden usar otros proveedores Node.js/MySQL. No se exige contratar servicios ni se asume disponibilidad gratuita: revisar las condiciones de la cuenta antes de crear recursos.
+La cuenta de aplicación de TiDB tiene SELECT/INSERT/UPDATE/DELETE solo en `ferremax`. Las credenciales de migración se conservan separadas, fuera de Vercel. No se modifica la base `marketplace_lab15` del proyecto anterior.
 
-### 1. Base de datos vacía
+## Migraciones y datos
 
-Crear MySQL y obtener su cadena pública con usuario, contraseña, puerto y base. Usar la conexión externa al migrar desde el equipo o desde otro proveedor; una dirección privada de Railway no es accesible desde Render. Respetar la configuración TLS que indique el proveedor.
+El adaptador oficial de TiDB conecta Prisma mediante HTTPS. El puerto TCP 4000 no fue accesible desde este equipo; `scripts/migrate-tidb.mjs` aplica por HTTPS los mismos SQL versionados y registra checksums en `_prisma_migrations`. Exige `CLOUD_MIGRATION_CONFIRM` con el nombre exacto de la base y solo acepta `ferremax` o bases aisladas `ferremax_course_verify_*`.
 
-Configurar temporalmente `DATABASE_URL` en el entorno de la terminal (o en `backend/.env`, ignorado por Git) y ejecutar:
+Ejecutar con las variables de migración cargadas en un entorno privado:
 
 ```bash
-npm ci
-npm run db:migrate
+CLOUD_MIGRATION_CONFIRM=ferremax node scripts/migrate-tidb.mjs
 ```
 
-`db:migrate` usa `prisma migrate deploy` y la migración versionada, no `db:push`. Para una instalación demo nueva, establecer `DEMO_ADMIN_PASSWORD` y `DEMO_EMPLOYEE_PASSWORD` propias y ejecutar una sola vez `npm run db:seed`. El seed rechaza bases que ya tengan usuarios.
+No ejecutar reset, db:push ni seeds destructivos en producción. El catálogo inicial contiene 48 productos referenciales; las cuentas demo conocidas permanecen inactivas (`SEED_DISABLE_DEMO_USERS=1`). El propietario accede con su correo OAuth autorizado. Los datos de cuentas, sesiones, catálogo, compras, inventario, pedidos, ventas, pagos y preferencias autenticadas se guardan en TiDB.
 
-**Bases anteriores creadas con db:push:** no ejecutar reset ni borrar datos. Comparar su esquema con `backend/prisma/schema.prisma`; si es idéntico al inicial, marcar la migración `20261114000000_initial` como aplicada con `prisma migrate resolve --applied 20261114000000_initial` desde backend. Si hay diferencias, resolverlas con una migración revisada. No usar ese comando como atajo para ocultar diferencias.
+## Compilar y publicar
 
-### 2. API Express en Render
+La configuración versionada de `frontend/vercel.json` instala el monorepo con `npm ci` y compila backend y frontend desde la raíz con `npm run build`. El proyecto está vinculado al repositorio; un push a main dispara el despliegue de producción. La integración Git de Vercel y GitHub Actions son procesos independientes: verificar ambos antes de dar una versión por cerrada.
 
-Conectar el repositorio `luisdionicio-lgtm/E-commerce-Ferreteria`. Puede importarse `render.yaml` como Blueprint o crear un Web Service Node manual:
+```bash
+npm test
+npm run format:check
+npm run build
+npm run test:e2e
+npm audit --audit-level=high
+```
 
-- Directorio de trabajo: raíz del repositorio.
-- Build: `npm ci --include=dev && npm run build -w backend`.
-- Start: `npm run start -w backend`.
-- Health check: `/api/health`.
-- Variables: `NODE_ENV=production`, `DATA_DRIVER=mysql`, `DATABASE_URL`, `JWT_SECRET` aleatorio de al menos 32 caracteres, `FRONTEND_URL=https://TU-FRONTEND`, `TRUST_PROXY=1`.
-- `PORT` lo proporciona Render. No fijar un puerto distinto al del servicio.
+La integración con MySQL/TiDB se prueba aparte sobre una base aislada con `MYSQL_TEST_URL`; nunca ejecutar la suite destructiva de integración contra `ferremax`.
 
-La migración se ejecuta de forma explícita antes de probar el servicio; no se presupone acceso a hooks de pago o shell remota en un plan gratuito. El blueprint no crea una base MySQL y sus valores marcados `sync: false` deben introducirse en la plataforma.
+## DNS y HTTPS
 
-Comprobar que `https://TU-API/api/health` devuelve `ok: true`, `driver: mysql`, `mode: production`. La API falla al iniciar si falta el secreto, si se configura JSON en producción o si FRONTEND_URL no usa HTTPS.
+DuckDNS solo resuelve el nombre. Se configuró el registro A a `76.76.21.21`, alternativa indicada por Vercel y comprobada con HTTPS válido desde esta red. Los destinos preferidos `216.198.79.1` y `64.29.17.1` agotaban el tiempo de conexión desde este equipo. Si Vercel cambia sus destinos admitidos, revisar la configuración del dominio antes de cambiar DNS. No configurar un actualizador que reemplace la dirección con la IP del domicilio. No se añadió AAAA.
 
-### 3. Frontend Next.js en Vercel
+Comprobar `dig +short ferremax-luisdb.duckdns.org` y acceder normalmente a `/api/health`, sin desactivar la validación TLS. Debe devolver `ok: true`, `driver: mysql`, `mode: production`.
 
-- Importar el mismo repositorio.
-- Framework: Next.js. Root Directory: `frontend`.
-- Activar inclusión de archivos fuera del Root Directory al compilar: los workspaces y `tokens.css` pertenecen a la raíz del monorepo.
-- Install: usar la instalación del monorepo con su lockfile. Build: `npm run build` dentro de frontend. No configurar `dist` como output.
-- Variable de servidor: `API_ORIGIN=https://TU-API` sin `/api` al final. Añadirla en Production y Preview según corresponda.
-- Desplegar de nuevo después de cambiar API_ORIGIN: las reglas `rewrites` se construyen con ese valor.
-- Copiar la URL final a `FRONTEND_URL` de Express y volver a desplegar la API.
+## Google y GitHub OAuth
 
-El navegador consume `/api` del dominio del frontend; Next reenvía a Express. No configurar `NEXT_PUBLIC_DATABASE_URL`, `NEXT_PUBLIC_JWT_SECRET` ni guardar tokens en localStorage. La cookie de refresh es HttpOnly, Secure en producción y con ruta `/api/auth`.
+Retornos guardados en los proveedores, sin comodines:
 
-### 4. Cierre de la verificación en nube
+- Google: `https://ferremax-luisdb.duckdns.org/api/auth/oauth/google/callback`
+- GitHub: `https://ferremax-luisdb.duckdns.org/api/auth/oauth/github/callback`
+- GitHub local: `http://localhost:5173/api/auth/oauth/github/callback`
 
-1. Abrir la portada y una ficha por URL directa; recargar sin 404.
-2. Crear cuenta ficticia y verificar login, recarga de sesión y logout.
-3. Filtrar catálogo, cambiar vistas de la galería, usar carrito y enviar pedido.
-4. Ingresar como personal, confirmar y anular una venta de prueba; comprobar stock.
-5. Intentar acceso admin con un cliente; debe denegarse.
-6. Reiniciar la API y comprobar persistencia en MySQL.
-7. Comprobar que cookie y API funcionan bajo HTTPS y que no hay errores de consola.
-8. Sustituir los estados pendientes de la tabla por URLs reales y registrar fecha/evidencia.
+Se conservaron las URLs del proyecto anterior. El Client ID público de GitHub configurado es `Ov23linT15Rx4nFANXEi`. La aplicación OAuth compartida conserva su nombre anterior; ese nombre puede aparecer en el consentimiento. Los secretos nunca se incluyen en esta documentación.
 
-## Desarrollo local y producción local
+`FRONTEND_URL` determina el retorno: cambiarlo requiere un nuevo despliegue y registrar antes la URL exacta en cada proveedor. Entrar por el dominio DuckDNS para iniciar OAuth; el alias Vercel se conserva para diagnóstico. Los roles se asignan en el servidor a partir de correos verificados, no del nombre ni de parámetros del navegador. No se necesita la contraseña de Google o GitHub dentro de FerreMax.
 
-`npm run dev` inicia Express + Next en modo desarrollo y conserva la alternativa JSON. Para probar producción Next local, ejecutar `npm run build`, iniciar la API de desarrollo en una terminal y `npm run start:web` en otra. No activar NODE_ENV=production en Express con JSON, porque está bloqueado deliberadamente.
+## Límites del producto
 
-Referencias: [Next deployment](https://nextjs.org/docs/pages/getting-started/deploying), [Render Node/Express](https://render.com/docs/deploy-node-express-app), [Vercel monorepos](https://vercel.com/docs/monorepos), [Prisma baselining](https://www.prisma.io/docs/orm/prisma-migrate/workflows/baselining).
+No hay una pasarela bancaria automática ni recuperación/verificación de contraseña por correo. Producción usa pagos desactivados y permite pedidos sujetos a coordinación. El modo manual exige QR comercial auténtico y revisión humana. Los visitantes guardan carrito y favoritos temporalmente en su navegador; las cuentas autenticadas los sincronizan con TiDB. La caché local y cambios pendientes permiten recuperar una recarga rápida; no contienen tokens de sesión.
+
+Ver [arquitectura e imágenes](ARQUITECTURA_DESPLIEGUE.md) y [registro de pruebas](VERIFICACION.md).

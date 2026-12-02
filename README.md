@@ -4,13 +4,39 @@
 
 Proyecto full stack de portafolio de Luis Dionicio, adaptado al curso de Desarrollo Web Avanzado del profesor Arévalo: e-commerce de ferretería con catálogo, búsqueda y filtros, galería, carrito persistente, registro e inicio de sesión de clientes, pedidos y panel administrativo con inventario por lotes. Next.js 16 (Pages Router), React 19, TypeScript, Express, MySQL y Prisma.
 
-Material para la entrega: [presentación Semana 16](docs/PRESENTACION_SEMANA_16.md), [arquitectura Next–Express](docs/ARQUITECTURA_CURSO.md), [modelo E-R y elección de MySQL](docs/MODELO_ER.md), [despliegue](docs/DESPLIEGUE.md), [migración desde Vite](docs/MIGRACION_NEXT.md) y [verificación](docs/VERIFICACION.md). Las URLs públicas permanecen pendientes hasta completar el despliegue en una cuenta de hosting.
+Material para la entrega: [presentación Semana 16](docs/PRESENTACION_SEMANA_16.md), [arquitectura Next–Express](docs/ARQUITECTURA_CURSO.md), [modelo E-R y elección de MySQL](docs/MODELO_ER.md), [despliegue](docs/DESPLIEGUE.md), [migración desde Vite](docs/MIGRACION_NEXT.md) y [verificación](docs/VERIFICACION.md). Despliegue publicado en Vercel con base independiente `ferremax` en TiDB Cloud.
 
 También se incluyen [imágenes PNG/SVG de los diagramas solicitados](docs/diagramas/README.md), listas para la exposición. Se regeneran con `npm run docs:diagrams`.
 
+## Aplicación publicada
+
+- [Tienda HTTPS](https://ferremax-luisdb.duckdns.org)
+- [Iniciar sesión con Google o GitHub](https://ferremax-luisdb.duckdns.org/ingresar)
+- [Catálogo](https://ferremax-luisdb.duckdns.org/catalogo)
+- [Estado de la API](https://ferremax-luisdb.duckdns.org/api/health)
+- [Alias de Vercel](https://ferremax-luisdb.vercel.app)
+
+Frontend y backend comparten un proyecto Vercel. DuckDNS resuelve hacia Vercel; TiDB Cloud almacena los datos en `ferremax`, separada del proyecto anterior. Las cuentas demo están desactivadas y los pagos demo no se habilitan en producción. No existe cobro bancario automático.
+
+## Arquitectura de producción y tecnologías
+
+![Arquitectura completa: DuckDNS, Vercel, OAuth y TiDB](docs/diagramas/05-arquitectura-cloud.png)
+
+[Arquitectura ampliable SVG](docs/diagramas/05-arquitectura-cloud.svg)
+
+![Tecnologías y responsabilidades](docs/diagramas/06-tecnologias.png)
+
+[Tecnologías en SVG](docs/diagramas/06-tecnologias.svg)
+
+![Secuencia de autenticación Google y GitHub](docs/diagramas/07-autenticacion-oauth.png)
+
+[Autenticación en SVG](docs/diagramas/07-autenticacion-oauth.svg) · [Explicación completa de arquitectura, datos y seguridad](docs/ARQUITECTURA_DESPLIEGUE.md)
+
+El servidor determina ADMIN, EMPLOYEE o CUSTOMER a partir de la identidad verificada y la configuración privada. El perfil muestra nombre y foto del proveedor. Carrito y favoritos de cuentas autenticadas se guardan en TiDB; el navegador conserva una caché y cambios pendientes de sincronización. Los visitantes usan almacenamiento local temporal.
+
 ## Evidencia técnica: diagramas del proyecto
 
-Los siguientes diagramas documentan la implementación de FerreMax para el curso de Desarrollo Web Avanzado. Corresponden al sistema local; el despliegue en nube permanece pendiente.
+Los siguientes diagramas documentan la implementación de FerreMax para el curso de Desarrollo Web Avanzado. Las imágenes 05–07 documentan la producción; las imágenes 01–04 explican el modelo de datos y los flujos locales.
 
 ### Modelo entidad–relación (MER)
 
@@ -77,7 +103,7 @@ Consulta la [prueba manual paso a paso](docs/PRUEBA_MANUAL.md). Ejecuta `npm tes
 
 El demo usa almacenamiento JSON persistente para probarlo sin servicios externos. El esquema relacional MySQL, sus relaciones y las instrucciones de Prisma se incluyen más abajo. `backend/data/`, sesiones locales, secretos y `node_modules/` no se publican; el seed recrea los datos de muestra.
 
-Verificación de la adaptación: 15 pruebas API/dominio/CRUD/pagos, 1 integración real MySQL en base aislada y 10 recorridos Playwright, incluyendo el catálogo ampliado, carrito, cuenta adaptable, historial privado, pago demo, entrega, devolución y contraste. El comando genérico omite MySQL cuando no hay MYSQL_TEST_URL; ver [cómo repetir las pruebas](docs/PRUEBA_MANUAL.md). El despliegue en nube se pospuso por decisión del estudiante.
+Verificación actual: 21 pruebas backend, 1 integración real TiDB en base aislada y 13 recorridos Playwright, incluyendo catálogo, carrito entre navegadores, perfil, pedidos, pago demo local, permisos y contraste. El comando genérico omite MySQL cuando no hay MYSQL_TEST_URL; ver [cómo repetir las pruebas](docs/PRUEBA_MANUAL.md). Producción está publicada en Vercel y TiDB; ver la guía de despliegue.
 
 ![Tienda Next.js, captura local](docs/previews/07-next-tienda.png)
 
@@ -87,7 +113,7 @@ Tienda web y sistema de gestión para una ferretería. Next.js sirve las página
 
 Las pantallas de ingreso y registro incluyen ambos proveedores y muestran el nombre y foto del usuario autenticado. El personal autorizado recibe su rol en el servidor; los demás usuarios son clientes. La configuración privada, URLs de retorno y pasos para Vercel/TiDB están en [Autenticación social](docs/AUTENTICACION_SOCIAL.md). No necesitas compartir tu contraseña de Google/GitHub.
 
-`npm run test:security` verifica permisos, tokens, cookies, límites y protección OAuth. El [registro de verificación](docs/VERIFICACION.md) diferencia las pruebas locales del consentimiento real pendiente en los proveedores.
+`npm run test:security` verifica permisos, tokens, cookies, límites y protección OAuth. El [registro de verificación](docs/VERIFICACION.md) documenta pruebas locales, integración TiDB y los inicios de sesión reales con ambos proveedores en producción.
 
 ## Abrir en Visual Studio Code
 

@@ -69,6 +69,17 @@ const paymentDocument = await readFile(resolve(root, 'docs/PAGOS_YAPE.md'), 'utf
 const paymentDiagram = paymentDocument.match(/```mermaid\s*\n([\s\S]*?)```/);
 if (!paymentDiagram) throw new Error('Falta el diagrama de pedidos y pagos');
 diagrams.push(['04-pedido-pago-demo', paymentDiagram[1].trim()]);
+const deploymentDocument = await readFile(resolve(root, 'docs/ARQUITECTURA_DESPLIEGUE.md'), 'utf8');
+const deploymentBlocks = [...deploymentDocument.matchAll(/```mermaid\s*\n([\s\S]*?)```/g)].map(
+  (match) => match[1].trim(),
+);
+if (deploymentBlocks.length !== 3) throw new Error('Se esperan tres diagramas de despliegue');
+for (const [index, name] of [
+  '05-arquitectura-cloud',
+  '06-tecnologias',
+  '07-autenticacion-oauth',
+].entries())
+  diagrams.push([name, deploymentBlocks[index]]);
 const architectureSlide = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#52685b"/></marker></defs>
 <rect width="1600" height="900" fill="#fffdf8"/>
@@ -118,7 +129,7 @@ try {
         fontSize: '17px',
       },
       er: { useMaxWidth: false },
-      flowchart: { useMaxWidth: false, htmlLabels: false, curve: 'linear' },
+      flowchart: { useMaxWidth: false, htmlLabels: false, curve: 'linear', wrappingWidth: 340 },
       sequence: { useMaxWidth: false, actorMargin: 80, noteMargin: 20 },
     }),
   );

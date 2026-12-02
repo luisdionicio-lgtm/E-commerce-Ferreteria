@@ -1,0 +1,29 @@
+flowchart TB
+  browser["Navegador<br/>Cliente · Empleado · Administrador"]
+  dns["DuckDNS<br/>ferremax-luisdb.duckdns.org"]
+  repo["GitHub<br/>main · código y documentación"]
+  ci["GitHub Actions<br/>Pruebas · formato · build · auditoría"]
+  subgraph vercel["VERCEL · un proyecto"]
+    edge["Dominio HTTPS y CDN"]
+    frontend["Next.js 16 + React 19<br/>Tienda · Cuenta · Panel"]
+    api["Ruta /api/*<br/>Express en función Node.js"]
+    guard["Zod · JWT · cookies HttpOnly<br/>Roles y permisos en servidor"]
+    domain["Servicios de dominio<br/>Catálogo · Compras · Stock FEFO<br/>Pedidos · Ventas · Preferencias"]
+    prisma["Repository / Unit<br/>Prisma 6 + adaptador TiDB HTTPS"]
+    edge --> frontend
+    frontend -->|"mismo origen /api"| api
+    api --> guard --> domain --> prisma
+  end
+  subgraph data["TIDB CLOUD · MySQL compatible"]
+    database["Base ferremax<br/>Usuarios y perfiles · OAuth y sesiones<br/>Catálogo · lotes · compras · pedidos · ventas<br/>Carrito y favoritos por cuenta · auditoría"]
+    controls["Límite de acceso compartido<br/>Bloqueo de escrituras transaccionales"]
+  end
+  oauth["Google y GitHub<br/>Identidad y correo verificado"]
+  browser -. "consulta DNS" .-> dns
+  dns -. "registro A a Vercel" .-> edge
+  browser -->|"HTTPS"| edge
+  api <-->|"OAuth: código + PKCE"| oauth
+  prisma -->|"HTTPS autenticado"| database
+  prisma --> controls
+  repo --> ci
+  repo -->|"integración Git de Vercel"| edge

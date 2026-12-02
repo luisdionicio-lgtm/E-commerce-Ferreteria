@@ -3,6 +3,7 @@ erDiagram
         string id PK
         string name
         string email UK
+        string avatarUrl "nullable"
         string passwordHash
         string role
         boolean active
@@ -26,6 +27,7 @@ erDiagram
         string description
         boolean active
         boolean featured
+        int discount
     }
     InventoryLot {
         string id PK
@@ -162,6 +164,28 @@ erDiagram
         string tokenHash UK
         string expiresAt
     }
+    OAuthAccount {
+        string id PK
+        string provider
+        string subject
+        string userId FK
+    }
+    TransactionLock {
+        string id PK
+        int version
+    }
+    RateLimit {
+        string id PK
+        int hits
+        string resetAt
+    }
+    UserPreference {
+        string id PK
+        string userId FK, UK
+        string cart
+        string favorites
+        string updatedAt
+    }
     Category ||--o{ Product : categoryId
     Product ||--o{ InventoryLot : productId
     Product ||--o{ InventoryMovement : productId
@@ -183,3 +207,5 @@ erDiagram
     Product ||--o{ OrderItem : productId
     User ||--o{ AuditLog : userId
     User ||--o{ Session : userId
+    User ||--o{ OAuthAccount : userId
+    User ||--o| UserPreference : userId
