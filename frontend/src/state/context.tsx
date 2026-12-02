@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  useRef,
+  type ReactNode,
+} from 'react';
 import { api, restoreSession, setToken, send } from '../services/api';
 import { toast } from 'sonner';
 export type Product = {
@@ -76,6 +84,104 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
     setCartReady(true);
   }, []);
+  const [preferencesOwner, setPreferencesOwner] = useState('');
+  const [preferencesError, setPreferencesError] = useState('');
+  const previousOwner = useRef<string | null>(null);
+  const currentOwner = useRef<string | null>(null);
+  const cartSnapshot = useRef(cart);
+  const favoriteSnapshot = useRef(favorites);
+  const preferenceWrites = useRef<Promise<unknown>>(Promise.resolve());
+  cartSnapshot.current = cart;
+  favoriteSnapshot.current = favorites;
+  currentOwner.current = user?.id || null;
+  useEffect(() => {
+    if (!ready || !cartReady || !favoritesReady) return;
+    let live = true;
+    const owner = user?.id || null;
+    const prior = previousOwner.current;
+    previousOwner.current = owner;
+    setPreferencesOwner('');
+    setPreferencesError('');
+    let cachedOwner: string | null = null;
+    try {
+      cachedOwner = localStorage.getItem('ferremax-preferences-owner');
+    } catch {}
+    if (!owner) {
+      if (prior || (cachedOwner && cachedOwner !== 'guest')) {
+        setCart([]);
+        setFavorites([]);
+      }
+      try {
+        localStorage.setItem('ferremax-preferences-owner', 'guest');
+      } catch {}
+      return;
+    }
+    const mergeGuest = !prior && (!cachedOwner || cachedOwner === 'guest');
+    let pending: { owner: string; cart: CartItem[]; favorites: string[] } | null = null;
+    try {
+      const raw = JSON.parse(localStorage.getItem('ferremax-preferences-pending') || 'null');
+      if (raw?.owner === owner && Array.isArray(raw.cart) && Array.isArray(raw.favorites))
+        pending = raw;
+    } catch {}
+    api<{ cart: CartItem[]; favorites: string[] }>('/me/preferences')
+      .then((saved) => {
+        if (!live) return;
+        if (pending) saved = { cart: pending.cart, favorites: pending.favorites };
+        const localCart = mergeGuest ? cartSnapshot.current : [];
+        const localFavorites = mergeGuest ? favoriteSnapshot.current : [];
+        const quantities = new Map(saved.cart.map((item) => [item.productId, item.quantity]));
+        for (const item of localCart)
+          quantities.set(
+            item.productId,
+            Math.max(quantities.get(item.productId) || 0, item.quantity),
+          );
+        setCart([...quantities].map(([productId, quantity]) => ({ productId, quantity })));
+        setFavorites([...new Set([...saved.favorites, ...localFavorites])]);
+        try {
+          localStorage.setItem('ferremax-preferences-owner', owner);
+        } catch {}
+        setPreferencesOwner(owner);
+      })
+      .catch(() => {
+        if (live)
+          setPreferencesError(
+            'No se pudieron recuperar tu carrito y favoritos. Vuelve a intentarlo',
+          );
+      });
+    return () => {
+      live = false;
+    };
+  }, [user?.id, ready, cartReady, favoritesReady]);
+  useEffect(() => {
+    const owner = user?.id;
+    if (!owner || preferencesOwner !== owner) return;
+    const payload = JSON.stringify({ owner, cart, favorites });
+    try {
+      localStorage.setItem('ferremax-preferences-pending', payload);
+    } catch {}
+    const timer = window.setTimeout(() => {
+      preferenceWrites.current = preferenceWrites.current
+        .catch(() => {})
+        .then(async () => {
+          if (currentOwner.current !== owner) return;
+          try {
+            await api('/me/preferences', {
+              method: 'PUT',
+              body: JSON.stringify({ cart, favorites }),
+              keepalive: true,
+            });
+            try {
+              if (localStorage.getItem('ferremax-preferences-pending') === payload)
+                localStorage.removeItem('ferremax-preferences-pending');
+            } catch {}
+          } catch {
+            if (currentOwner.current === owner)
+              toast.error('No se pudo guardar el carrito y favoritos en tu cuenta');
+          }
+        });
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [cart, favorites, preferencesOwner, user?.id]);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
   useEffect(() => {
     let live = true;
@@ -150,12 +256,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return d.user;
   };
   const signOut = async () => {
+    const save =
+      user && preferencesOwner === user.id
+        ? api('/me/preferences', {
+            method: 'PUT',
+            body: JSON.stringify({
+              cart: cartSnapshot.current,
+              favorites: favoriteSnapshot.current,
+            }),
+            keepalive: true,
+          })
+        : Promise.resolve();
+    const logout = api('/auth/logout', { method: 'POST', body: '{}', keepalive: true });
+    currentOwner.current = null;
+    setToken('');
+    setUser(null);
     try {
-      await send('/auth/logout', {});
-    } finally {
-      setToken('');
-      setUser(null);
-    }
+      localStorage.removeItem('ferremax-preferences-pending');
+    } catch {}
+    await Promise.allSettled([save, logout]);
   };
   const signUp = async (name: string, email: string, password: string) => {
     const d = await send('/auth/register', { name, email, password });
@@ -174,12 +293,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
         settings,
         catalogError,
         catalogLoading,
-        cartReady,
+        cartReady: cartReady && (!user || preferencesOwner === user.id),
+        preferencesError,
         cart,
         setCart,
         addToCart,
         favorites,
-        favoritesReady,
+        favoritesReady: favoritesReady && (!user || preferencesOwner === user.id),
         setFavorites,
         isFavorite,
         toggleFavorite,

@@ -18,6 +18,7 @@ model User {
  purchases Purchase[]
  sales Sale[]
  auditLogs AuditLog[]
+ preferences UserPreference?
  oauthAccounts OAuthAccount[]
  sessions Session[]
  orders Order[]
@@ -276,4 +277,13 @@ model RateLimit {
  id String @id
  hits Int
  resetAt String
+}
+
+model UserPreference {
+ id String @id
+ userId String @unique
+ cart String @db.Text
+ favorites String @db.Text
+ updatedAt String
+ user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

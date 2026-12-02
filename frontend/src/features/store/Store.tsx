@@ -870,9 +870,17 @@ function DetailFavorite({ p }: { p: Product }) {
   );
 }
 export function Favorites() {
-  const { products, favorites, favoritesReady, catalogError, catalogLoading, setFavorites } =
-    useApp();
-  if (catalogError) return <ErrorBox message={catalogError} />;
+  const {
+    products,
+    favorites,
+    favoritesReady,
+    catalogError,
+    preferencesError,
+    catalogLoading,
+    setFavorites,
+  } = useApp();
+  if (catalogError || preferencesError)
+    return <ErrorBox message={catalogError || preferencesError} />;
   if (!favoritesReady || catalogLoading) return <Loading />;
   const saved = favorites
     .map((id: string) => products.find((p: Product) => p.id === id))
@@ -915,7 +923,16 @@ export function Favorites() {
   );
 }
 export function Cart() {
-  const { products, cart, setCart, catalogError, catalogLoading, cartReady, user } = useApp();
+  const {
+    products,
+    cart,
+    setCart,
+    catalogError,
+    preferencesError,
+    catalogLoading,
+    cartReady,
+    user,
+  } = useApp();
   const go = useNavigate();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<any>(null);
@@ -960,6 +977,7 @@ export function Cart() {
       setBusy(false);
     }
   };
+  if (preferencesError) return <ErrorBox message={preferencesError} />;
   if (!cartReady || catalogLoading) return <Loading />;
   if (done)
     return (

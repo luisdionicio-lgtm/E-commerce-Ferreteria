@@ -1,4 +1,5 @@
 import express from 'express';
+import { preferenceRoutes } from './modules/preferences/preferences.routes.js';
 import { AuthLimitStore } from './middlewares/auth-limit-store.js';
 import { oauthRoutes } from './modules/auth/oauth.js';
 import cors from 'cors';
@@ -154,6 +155,7 @@ export function createApp(repo: Repository, options: { payments?: PaymentConfig 
       .set('Cache-Control', 'no-store')
       .json({ mode: payments.mode, enabled: payments.mode !== 'disabled', method: 'YAPE' }),
   );
+  app.use('/api/me/preferences', preferenceRoutes(repo));
   app.use('/api/me/orders', customerOrderRoutes(repo, payments));
   app.use('/api/admin', adminRoutes(repo, payments));
   app.use('/api', (_q, s) => s.status(404).json({ message: 'Ruta no encontrada' }));

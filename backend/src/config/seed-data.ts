@@ -4,6 +4,7 @@ import { catalogAdditionRows } from './catalog-additions.js';
 export const tables: Table[] = [
   'oauthAccounts',
   'rateLimits',
+  'preferences',
   'users',
   'categories',
   'products',
