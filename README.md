@@ -20,15 +20,9 @@ Frontend y backend comparten un proyecto Vercel. DuckDNS resuelve hacia Vercel; 
 
 ## Arquitectura de producción y tecnologías
 
-![Arquitectura completa: DuckDNS, Vercel, OAuth y TiDB](docs/diagramas/05-arquitectura-cloud.png)
-
 [Arquitectura ampliable SVG](docs/diagramas/05-arquitectura-cloud.svg)
 
-![Tecnologías y responsabilidades](docs/diagramas/06-tecnologias.png)
-
 [Tecnologías en SVG](docs/diagramas/06-tecnologias.svg)
-
-![Secuencia de autenticación Google y GitHub](docs/diagramas/07-autenticacion-oauth.png)
 
 [Autenticación en SVG](docs/diagramas/07-autenticacion-oauth.svg) · [Explicación completa de arquitectura, datos y seguridad](docs/ARQUITECTURA_DESPLIEGUE.md)
 
@@ -53,6 +47,40 @@ Esta sección cubre los apartados **B. Diseño técnico** y **C. Presentación**
 
 Para exponer, preparar una cuenta cliente y otra de personal autorizado, usar datos ficticios y no mostrar archivos `.env`, secretos ni conexiones privadas. Comprobar las ejecuciones más recientes de GitHub Actions antes de citar resultados; las capturas locales históricas no sustituyen la demostración de producción. Quien quiera realizar pruebas debe coordinarlas con el propietario.
 
+### Diagramas para incluir en la PPT
+
+Las siguientes imágenes están insertadas en este README. Haz clic en cada una para abrirla y ampliarla; usa el SVG para conservar la calidad en PowerPoint.
+
+#### Modelo entidad-relación
+
+![Modelo entidad–relación completo de FerreMax](docs/diagramas/01-modelo-er.png)
+
+[Descargar PNG](docs/diagramas/01-modelo-er.png) · [Abrir SVG](docs/diagramas/01-modelo-er.svg)
+
+#### Arquitectura de producción
+
+![Arquitectura completa: DuckDNS, Vercel, OAuth y TiDB](docs/diagramas/05-arquitectura-cloud.png)
+
+[Descargar PNG](docs/diagramas/05-arquitectura-cloud.png) · [Abrir SVG](docs/diagramas/05-arquitectura-cloud.svg)
+
+#### Tecnologías utilizadas
+
+![Tecnologías y responsabilidades](docs/diagramas/06-tecnologias.png)
+
+[Descargar PNG](docs/diagramas/06-tecnologias.png) · [Abrir SVG](docs/diagramas/06-tecnologias.svg)
+
+#### Flujo cliente-servidor
+
+![Secuencia entre navegador, Next.js, Express y MySQL](docs/diagramas/03-flujo-cliente-servidor.png)
+
+[Descargar PNG](docs/diagramas/03-flujo-cliente-servidor.png) · [Abrir SVG](docs/diagramas/03-flujo-cliente-servidor.svg)
+
+#### Autenticación Google y GitHub
+
+![Secuencia de autenticación Google y GitHub](docs/diagramas/07-autenticacion-oauth.png)
+
+[Descargar PNG](docs/diagramas/07-autenticacion-oauth.png) · [Abrir SVG](docs/diagramas/07-autenticacion-oauth.svg)
+
 ## Evidencia técnica: diagramas del proyecto
 
 Los siguientes diagramas documentan la implementación de FerreMax para el curso de Desarrollo Web Avanzado. Las imágenes 05–07 documentan la producción; las imágenes 01–04 explican el modelo de datos y los flujos locales.
@@ -60,8 +88,6 @@ Los siguientes diagramas documentan la implementación de FerreMax para el curso
 ### Modelo entidad–relación (MER)
 
 Generado desde el esquema Prisma: productos, categorías, proveedores, compras, pedidos, ventas, usuarios, sesiones e inventario por lotes con vencimientos. Incluye claves primarias, foráneas, únicas y campos opcionales.
-
-![Modelo entidad–relación completo de FerreMax](docs/diagramas/01-modelo-er.png)
 
 [Ampliar en SVG](docs/diagramas/01-modelo-er.svg) · [Fuente Mermaid](docs/diagramas/01-modelo-er.mmd) · [Justificación del modelo](docs/MODELO_ER.md)
 
@@ -76,8 +102,6 @@ El navegador accede a Next.js, que reenvía las solicitudes `/api` a Express. El
 ### Secuencia cliente–servidor
 
 Consulta del catálogo, registro del pedido y confirmación de la venta por personal autorizado. El pedido no cobra ni reserva stock; la venta valida existencias y utiliza primero los lotes que vencen antes (FEFO).
-
-![Secuencia entre navegador, Next.js, Express y MySQL](docs/diagramas/03-flujo-cliente-servidor.png)
 
 [Ampliar en SVG](docs/diagramas/03-flujo-cliente-servidor.svg) · [Fuente Mermaid](docs/diagramas/03-flujo-cliente-servidor.mmd)
 
