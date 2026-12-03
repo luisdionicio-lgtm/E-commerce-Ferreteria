@@ -83,6 +83,17 @@
   padding: 12px;
   margin: 0;
 }
+.overview-shell .store-link {
+  min-height: 40px;
+  border-color: #414141;
+  border-radius: 10px;
+  color: #eee;
+  font-size: 13px;
+}
+.overview-shell .store-link:hover {
+  border-color: #ffd000;
+  color: #ffd000;
+}
 .overview-shell .sidebar-user .user-avatar {
   background: #d43b00;
   color: white;

@@ -54,6 +54,28 @@ test('Mi cuenta: perfil, compra y administración separados y cabecera sin recor
   await page.getByLabel('Contraseña', { exact: true }).fill('FerreMax2026!');
   await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
   await expect(page).toHaveURL(/admin\/dashboard/);
+  const adminSections = [
+    'dashboard',
+    'productos',
+    'ofertas',
+    'categorias',
+    'inventario',
+    'compras',
+    'ventas',
+    'pedidos',
+    'pagos',
+    'proveedores',
+    'clientes',
+    'vencimientos',
+    'renovaciones',
+    'reportes',
+    'usuarios',
+    'configuracion',
+  ];
+  const navigation = page.getByRole('navigation', { name: 'Navegación del panel' });
+  for (const section of adminSections) {
+    await expect(navigation.locator(`a[href="/admin/${section}"]`)).toHaveCount(1);
+  }
   await expect(page.locator('.overview-heading strong')).toBeVisible();
   await expect(page.locator('.overview-product-row')).toHaveCount(2);
   const dashboard = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();

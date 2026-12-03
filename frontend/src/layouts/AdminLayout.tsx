@@ -71,14 +71,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const navigate = useNavigate();
   const pathname = useRouter().pathname;
   const isOverview = pathname === '/admin/dashboard';
-  const isNewShell =
-    isOverview ||
-    pathname === '/admin/productos' ||
-    pathname === '/admin/ofertas' ||
-    pathname === '/admin/inventario' ||
-    pathname === '/admin/compras' ||
-    pathname === '/admin/ventas' ||
-    pathname === '/admin/pedidos';
+  const isNewShell = pathname.startsWith('/admin');
   const periodStart = new Date();
   periodStart.setDate(periodStart.getDate() - 6);
   const periodLabel =
@@ -139,21 +132,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   Catálogo
                   <ChevronDown size={17} />
                 </div>
-                <NavLink to="/admin/productos">
+                <NavLink to="/admin/productos" onClick={() => setOpen(false)}>
                   <Package size={18} />
                   Productos
                 </NavLink>
-                <NavLink to="/admin/categorias">
+                <NavLink to="/admin/categorias" onClick={() => setOpen(false)}>
                   <Tags size={18} />
                   Categorías
                 </NavLink>
                 {user.role === 'ADMIN' && (
-                  <NavLink to="/admin/ofertas">
+                  <NavLink to="/admin/ofertas" onClick={() => setOpen(false)}>
                     <BadgePercent size={18} />
                     Ofertas
                   </NavLink>
                 )}
-                <NavLink to="/admin/inventario">
+                <NavLink to="/admin/inventario" onClick={() => setOpen(false)}>
                   <Boxes size={18} />
                   Inventario
                 </NavLink>
@@ -168,35 +161,49 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   Ventas
                   <ChevronDown size={17} />
                 </div>
-                <NavLink to="/admin/pedidos">
+                <NavLink to="/admin/pedidos" onClick={() => setOpen(false)}>
                   <ShoppingBag size={18} />
                   Pedidos web
                 </NavLink>
-                <NavLink to="/admin/ventas">
+                <NavLink to="/admin/ventas" onClick={() => setOpen(false)}>
                   <Receipt size={18} />
                   Ventas
                 </NavLink>
                 {user.role === 'ADMIN' && (
-                  <NavLink to="/admin/pagos">
+                  <NavLink to="/admin/pagos" onClick={() => setOpen(false)}>
                     <WalletCards size={18} />
-                    Pagos
+                    Pagos de pedidos
                   </NavLink>
                 )}
               </div>
-              <NavLink to="/admin/clientes">
+              <NavLink to="/admin/clientes" onClick={() => setOpen(false)}>
                 <Users size={19} />
                 Clientes
               </NavLink>
-              <NavLink to="/admin/proveedores">
+              <NavLink to="/admin/proveedores" onClick={() => setOpen(false)}>
                 <Truck size={19} />
                 Proveedores
               </NavLink>
-              <NavLink to="/admin/reportes">
+              <NavLink to="/admin/vencimientos" onClick={() => setOpen(false)}>
+                <CalendarClock size={19} />
+                Vencimientos
+              </NavLink>
+              <NavLink to="/admin/renovaciones" onClick={() => setOpen(false)}>
+                <Clock size={19} />
+                Renovaciones
+              </NavLink>
+              <NavLink to="/admin/reportes" onClick={() => setOpen(false)}>
                 <ChartNoAxesCombined size={19} />
                 Reportes
               </NavLink>
               {user.role === 'ADMIN' && (
-                <NavLink to="/admin/configuracion">
+                <NavLink to="/admin/usuarios" onClick={() => setOpen(false)}>
+                  <ShieldCheck size={19} />
+                  Usuarios
+                </NavLink>
+              )}
+              {user.role === 'ADMIN' && (
+                <NavLink to="/admin/configuracion" onClick={() => setOpen(false)}>
                   <Settings size={19} />
                   Configuración
                 </NavLink>
@@ -224,12 +231,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           )}
         </nav>
         <div className="sidebar-bottom">
-          {!isNewShell && (
-            <Link to="/" className="store-link">
-              Ver tienda online
-              <ArrowUpRight size={17} />
-            </Link>
-          )}
+          <Link to="/" className="store-link" onClick={() => setOpen(false)}>
+            Ver tienda online
+            <ArrowUpRight size={17} />
+          </Link>
           <div className="sidebar-user">
             <UserAvatar user={user} />
             <div>
