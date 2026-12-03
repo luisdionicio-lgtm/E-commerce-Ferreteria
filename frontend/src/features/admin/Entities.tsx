@@ -9,6 +9,10 @@ import {
   Tags,
   ShieldCheck,
   Clock,
+  Store,
+  TriangleAlert,
+  Layers3,
+  Trash2,
 } from 'lucide-react';
 import { useApp, useResource, money, dateLabel } from '../../state/context';
 import {
@@ -243,6 +247,7 @@ export default function Entities({ module }: { module: string }) {
   const { data: categories } = useResource<any[]>('/admin/categories');
   const [term, setTerm] = useState('');
   const [state, setState] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
   const [editing, setEditing] = useState<any>(undefined);
   const [form, setForm] = useState<any>({});
   const [confirm, setConfirm] = useState<any>(null);
@@ -260,7 +265,8 @@ export default function Entities({ module }: { module: string }) {
       )
         .toLowerCase()
         .includes(term.toLowerCase()) &&
-      (state === 'all' || (state === 'active' ? x.active !== false : x.active === false)),
+      (state === 'all' || (state === 'active' ? x.active !== false : x.active === false)) &&
+      (module !== 'productos' || categoryFilter === 'all' || x.categoryId === categoryFilter),
   );
   const fields: Field[] = config.fields.map(([key, label, type]: string[]) => ({
     key,
@@ -347,12 +353,14 @@ export default function Entities({ module }: { module: string }) {
             <div>
               <strong>{r.name}</strong>
               <small>
-                {r.sku} · {r.brand}
+                {r.brand}
+                {r.description ? ' · ' + r.description : ''}
               </small>
             </div>
           </div>
         ),
       },
+      { label: 'SKU', render: (r: any) => <span className="product-sku">{r.sku}</span> },
       {
         label: 'Categoría',
         render: (r: any) => <span className="category-badge">{r.category}</span>,
@@ -362,8 +370,7 @@ export default function Entities({ module }: { module: string }) {
         label: 'Stock vendible',
         render: (r: any) => (
           <span className={'stock-number ' + (r.availableStock <= r.minStock ? 'low' : '')}>
-            {r.availableStock}
-            <small> / mín. {r.minStock}</small>
+            {r.availableStock} uds.
           </span>
         ),
       },
@@ -407,51 +414,87 @@ export default function Entities({ module }: { module: string }) {
             onClick={() => setConfirm(r)}
             aria-label={'Desactivar ' + r.name}
           >
-            <Archive size={16} />
+            {module === 'productos' ? <Trash2 size={16} /> : <Archive size={16} />}
           </button>
         </div>
       ),
     });
   return (
-    <>
-      <PageHeader title={config.title} subtitle={config.sub}>
-        <ExportButton
-          rows={rows.map((r) =>
-            Object.fromEntries(
-              Object.entries(r).filter(
-                ([k]) => !['image', 'passwordHash', 'description'].includes(k),
+    <div className={module === 'productos' ? 'products-view' : undefined}>
+      {module === 'productos' ? (
+        <header className="products-header">
+          <div className="products-header-copy">
+            <span className="products-eyebrow">
+              <Package size={16} />
+              GESTIÓN DE CATÁLOGO
+            </span>
+            <h1>Productos</h1>
+            <p>
+              Administra tu catálogo de productos, controla el stock y gestiona precios en un solo
+              lugar.
+            </p>
+          </div>
+          <div className="products-header-actions">
+            <ExportButton
+              rows={rows.map((r) =>
+                Object.fromEntries(
+                  Object.entries(r).filter(
+                    ([k]) => !['image', 'passwordHash', 'description'].includes(k),
+                  ),
+                ),
+              )}
+              name={module}
+            />
+            {canEdit && (
+              <button className="btn primary" onClick={() => open()}>
+                <Plus size={21} />
+                Añadir producto
+              </button>
+            )}
+          </div>
+        </header>
+      ) : (
+        <PageHeader title={config.title} subtitle={config.sub}>
+          <ExportButton
+            rows={rows.map((r) =>
+              Object.fromEntries(
+                Object.entries(r).filter(
+                  ([k]) => !['image', 'passwordHash', 'description'].includes(k),
+                ),
               ),
-            ),
+            )}
+            name={module}
+          />
+          {canEdit && (
+            <button className="btn primary" onClick={() => open()}>
+              <Plus size={17} />
+              Añadir {config.singular}
+            </button>
           )}
-          name={module}
-        />
-        {canEdit && (
-          <button className="btn primary" onClick={() => open()}>
-            <Plus size={17} />
-            Añadir {config.singular}
-          </button>
-        )}
-      </PageHeader>
+        </PageHeader>
+      )}
       {module === 'productos' && (
-        <div className="mini-stats">
-          <div>
-            <span>Total de productos</span>
-            <strong>{data?.length}</strong>
-          </div>
-          <div>
-            <span>Activos en tienda</span>
-            <strong>{data?.filter((x) => x.active).length}</strong>
-          </div>
-          <div>
-            <span>Con stock bajo</span>
-            <strong className="orange-text">
-              {data?.filter((x) => x.active && x.availableStock <= x.minStock).length}
-            </strong>
-          </div>
-          <div>
-            <span>Categorías</span>
-            <strong>{categories?.filter((x) => x.active).length}</strong>
-          </div>
+        <div className="products-stats">
+          {[
+            ['Total de productos', data?.length || 0, Package],
+            ['Activos en tienda', data?.filter((x) => x.active).length || 0, Store],
+            [
+              'Stock bajo',
+              data?.filter((x) => x.active && x.availableStock <= x.minStock).length || 0,
+              TriangleAlert,
+            ],
+            ['Categorías', categories?.filter((x) => x.active).length || 0, Layers3],
+          ].map(([label, value, Icon]: any, index) => (
+            <div className={'products-stat products-stat-' + index} key={label}>
+              <span className="products-stat-icon">
+                <Icon size={30} />
+              </span>
+              <span>
+                <small>{label}</small>
+                <strong>{value}</strong>
+              </span>
+            </div>
+          ))}
         </div>
       )}
       <section className="panel entity-panel">
@@ -467,23 +510,42 @@ export default function Entities({ module }: { module: string }) {
                   onClick={() => setState('active')}
                 >
                   Activos
+                  {module === 'productos' && <span>{data?.filter((x) => x.active).length}</span>}
                 </button>
                 <button
                   className={state === 'inactive' ? 'active' : ''}
                   onClick={() => setState('inactive')}
                 >
                   Inactivos
+                  {module === 'productos' && <span>{data?.filter((x) => !x.active).length}</span>}
                 </button>
               </>
             )}
           </div>
+          {module === 'productos' && (
+            <label className="products-category-select">
+              <Layers3 size={17} />
+              <select
+                aria-label="Filtrar por categoría"
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+              >
+                <option value="all">Todas las categorías</option>
+                {(categories || []).map((category: any) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <SearchInput
             value={term}
             onChange={setTerm}
             placeholder={'Buscar ' + config.title.toLowerCase() + '…'}
           />
         </div>
-        <DataTable rows={rows} columns={columns} />
+        <DataTable rows={rows} columns={columns} numberedPagination={module === 'productos'} />
       </section>
       {editing !== undefined && (
         <Modal
@@ -553,6 +615,6 @@ export default function Entities({ module }: { module: string }) {
           </div>
         </Modal>
       )}
-    </>
+    </div>
   );
 }

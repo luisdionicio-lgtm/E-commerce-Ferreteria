@@ -177,11 +177,13 @@ export function DataTable({
   columns,
   emptyText = 'No hay registros',
   pageSize = 8,
+  numberedPagination = false,
 }: {
   rows: any[];
   columns: { label: string; render: (r: any) => ReactNode }[];
   emptyText?: string;
   pageSize?: number;
+  numberedPagination?: boolean;
 }) {
   const [page, setPage] = useState(1);
   const max = Math.max(1, Math.ceil(rows.length / pageSize));
@@ -224,9 +226,23 @@ export function DataTable({
           >
             <ChevronLeft size={17} />
           </button>
-          <span>
-            {current} / {max}
-          </span>
+          {numberedPagination ? (
+            Array.from({ length: max }, (_, index) => (
+              <button
+                key={index}
+                className={'page-number ' + (current === index + 1 ? 'active' : '')}
+                onClick={() => setPage(index + 1)}
+                aria-label={'Página ' + (index + 1)}
+                aria-current={current === index + 1 ? 'page' : undefined}
+              >
+                {index + 1}
+              </button>
+            ))
+          ) : (
+            <span>
+              {current} / {max}
+            </span>
+          )}
           <button
             className="icon-button"
             disabled={current >= max}

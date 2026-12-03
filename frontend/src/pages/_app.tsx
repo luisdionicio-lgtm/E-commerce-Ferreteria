@@ -13,6 +13,7 @@ import '../styles/admin-offers.css';
 import '../styles/favorites.css';
 import '../styles/admin-brand.css';
 import '../styles/admin-overview.css';
+import '../styles/admin-products.css';
 
 export default function App({ Component, pageProps }: AppProps) {
   return (

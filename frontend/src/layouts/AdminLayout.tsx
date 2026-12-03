@@ -69,7 +69,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const { user, ready, signOut } = useApp();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-  const isOverview = useRouter().pathname === '/admin/dashboard';
+  const pathname = useRouter().pathname;
+  const isOverview = pathname === '/admin/dashboard';
+  const isNewShell = isOverview || pathname === '/admin/productos';
   const periodStart = new Date();
   periodStart.setDate(periodStart.getDate() - 6);
   const periodLabel =
@@ -80,14 +82,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (!user) return <Navigate to="/ingresar" replace />;
   if (!['ADMIN', 'EMPLOYEE'].includes(user.role)) return <Navigate to="/mi-cuenta" replace />;
   return (
-    <div className={'admin-shell ' + (isOverview ? 'overview-shell' : '')}>
+    <div
+      className={
+        'admin-shell ' +
+        (isNewShell ? 'overview-shell' : '') +
+        (pathname === '/admin/productos' ? ' products-shell' : '')
+      }
+    >
       {open && (
         <button className="sidebar-scrim" aria-label="Cerrar menú" onClick={() => setOpen(false)} />
       )}
       <aside className={'sidebar ' + (open ? 'open' : '')}>
         <Link className="brand light" to="/admin/dashboard">
           <BrandLogo />
-          <small>{isOverview ? 'Administración' : 'GESTIÓN'}</small>
+          <small>{isNewShell ? 'Administración' : 'GESTIÓN'}</small>
         </Link>
         <button
           className="mobile-close icon-button"
@@ -96,7 +104,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         >
           <X />
         </button>
-        {!isOverview && (
+        {!isNewShell && (
           <div className="workspace-chip">
             <span className="workspace-avatar">FM</span>
             <div>
@@ -107,7 +115,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         )}
         <nav id="admin-navigation" aria-label="Navegación del panel">
-          {isOverview ? (
+          {isNewShell ? (
             <>
               <NavLink to="/admin/dashboard" onClick={() => setOpen(false)}>
                 <House size={20} />
@@ -200,7 +208,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           )}
         </nav>
         <div className="sidebar-bottom">
-          {!isOverview && (
+          {!isNewShell && (
             <Link to="/" className="store-link">
               Ver tienda online
               <ArrowUpRight size={17} />
@@ -250,19 +258,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             )}
           </div>
           <div className="top-right">
-            {!isOverview && (
+            {!isNewShell && (
               <Link to="/admin/productos" className="top-search">
                 <Search size={16} />
                 <span>Buscar productos</span>
               </Link>
             )}
-            {!isOverview && (
+            {!isNewShell && (
               <span className="online">
                 <i />
                 Sistema activo
               </span>
             )}
-            {isOverview && (
+            {isNewShell && (
               <span className="overview-date">
                 <CalendarClock size={19} />
                 {periodLabel}

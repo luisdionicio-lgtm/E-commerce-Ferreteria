@@ -84,7 +84,7 @@
   margin: 0;
 }
 .overview-shell .sidebar-user .user-avatar {
-  background: #fa581c;
+  background: #d43b00;
   color: white;
   width: 42px;
   height: 42px;
@@ -92,7 +92,7 @@
   border: 0;
 }
 .overview-shell .top-right .user-avatar {
-  background: #fa581c;
+  background: #d43b00;
   color: #fff;
   border: 0;
   width: 45px;
