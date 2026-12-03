@@ -61,13 +61,34 @@
   display: flex;
   align-items: center;
   gap: 14px;
+  width: 100%;
+  border: 0;
+  background: transparent;
   padding: 4px 13px;
   font-size: 15px;
   font-weight: 600;
   color: #eee;
+  text-align: left;
+  cursor: pointer;
+}
+.overview-shell .overview-nav-heading:hover,
+.overview-shell .overview-nav-heading:focus-visible {
+  color: #ffd000;
+}
+.overview-shell .overview-nav-heading:focus-visible {
+  outline: 2px solid #ffd000;
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 .overview-shell .overview-nav-heading svg:last-child {
   margin-left: auto;
+  transition: transform 160ms ease;
+}
+.overview-shell .overview-nav-heading[aria-expanded='false'] svg:last-child {
+  transform: rotate(-90deg);
+}
+.overview-shell .overview-nav-items[hidden] {
+  display: none;
 }
 .overview-shell .overview-nav-section a {
   margin: 2px 0 2px 25px;

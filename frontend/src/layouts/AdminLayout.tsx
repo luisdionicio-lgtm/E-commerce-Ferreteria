@@ -1,6 +1,6 @@
 import UserAvatar from '../components/UserAvatar';
 import BrandLogo from '../components/BrandLogo';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { NavLink, Link, useNavigate, Navigate } from '../state/navigation';
 import {
@@ -68,10 +68,21 @@ const groups = [
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, ready, signOut } = useApp();
   const [open, setOpen] = useState(false);
+  const [catalogOpen, setCatalogOpen] = useState(true);
+  const [salesOpen, setSalesOpen] = useState(true);
   const navigate = useNavigate();
   const pathname = useRouter().pathname;
   const isOverview = pathname === '/admin/dashboard';
   const isNewShell = pathname.startsWith('/admin');
+  useEffect(() => {
+    if (
+      ['/admin/productos', '/admin/categorias', '/admin/ofertas', '/admin/inventario'].includes(
+        pathname,
+      )
+    )
+      setCatalogOpen(true);
+    if (['/admin/pedidos', '/admin/ventas', '/admin/pagos'].includes(pathname)) setSalesOpen(true);
+  }, [pathname]);
   const periodStart = new Date();
   periodStart.setDate(periodStart.getDate() - 6);
   const periodLabel =
@@ -127,54 +138,70 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <span>Vista general</span>
               </NavLink>
               <div className="overview-nav-section">
-                <div className="overview-nav-heading">
+                <button
+                  type="button"
+                  className="overview-nav-heading"
+                  aria-expanded={catalogOpen}
+                  aria-controls="catalog-nav-items"
+                  onClick={() => setCatalogOpen((value) => !value)}
+                >
                   <Package size={19} />
                   Catálogo
                   <ChevronDown size={17} />
-                </div>
-                <NavLink to="/admin/productos" onClick={() => setOpen(false)}>
-                  <Package size={18} />
-                  Productos
-                </NavLink>
-                <NavLink to="/admin/categorias" onClick={() => setOpen(false)}>
-                  <Tags size={18} />
-                  Categorías
-                </NavLink>
-                {user.role === 'ADMIN' && (
-                  <NavLink to="/admin/ofertas" onClick={() => setOpen(false)}>
-                    <BadgePercent size={18} />
-                    Ofertas
+                </button>
+                <div id="catalog-nav-items" className="overview-nav-items" hidden={!catalogOpen}>
+                  <NavLink to="/admin/productos" onClick={() => setOpen(false)}>
+                    <Package size={18} />
+                    Productos
                   </NavLink>
-                )}
-                <NavLink to="/admin/inventario" onClick={() => setOpen(false)}>
-                  <Boxes size={18} />
-                  Inventario
-                </NavLink>
+                  <NavLink to="/admin/categorias" onClick={() => setOpen(false)}>
+                    <Tags size={18} />
+                    Categorías
+                  </NavLink>
+                  {user.role === 'ADMIN' && (
+                    <NavLink to="/admin/ofertas" onClick={() => setOpen(false)}>
+                      <BadgePercent size={18} />
+                      Ofertas
+                    </NavLink>
+                  )}
+                  <NavLink to="/admin/inventario" onClick={() => setOpen(false)}>
+                    <Boxes size={18} />
+                    Inventario
+                  </NavLink>
+                </div>
               </div>
               <NavLink to="/admin/compras" onClick={() => setOpen(false)}>
                 <ShoppingCart size={19} />
                 <span>Compras</span>
               </NavLink>
               <div className="overview-nav-section">
-                <div className="overview-nav-heading">
+                <button
+                  type="button"
+                  className="overview-nav-heading"
+                  aria-expanded={salesOpen}
+                  aria-controls="sales-nav-items"
+                  onClick={() => setSalesOpen((value) => !value)}
+                >
                   <ShoppingCart size={19} />
                   Ventas
                   <ChevronDown size={17} />
-                </div>
-                <NavLink to="/admin/pedidos" onClick={() => setOpen(false)}>
-                  <ShoppingBag size={18} />
-                  Pedidos web
-                </NavLink>
-                <NavLink to="/admin/ventas" onClick={() => setOpen(false)}>
-                  <Receipt size={18} />
-                  Ventas
-                </NavLink>
-                {user.role === 'ADMIN' && (
-                  <NavLink to="/admin/pagos" onClick={() => setOpen(false)}>
-                    <WalletCards size={18} />
-                    Pagos de pedidos
+                </button>
+                <div id="sales-nav-items" className="overview-nav-items" hidden={!salesOpen}>
+                  <NavLink to="/admin/pedidos" onClick={() => setOpen(false)}>
+                    <ShoppingBag size={18} />
+                    Pedidos web
                   </NavLink>
-                )}
+                  <NavLink to="/admin/ventas" onClick={() => setOpen(false)}>
+                    <Receipt size={18} />
+                    Ventas
+                  </NavLink>
+                  {user.role === 'ADMIN' && (
+                    <NavLink to="/admin/pagos" onClick={() => setOpen(false)}>
+                      <WalletCards size={18} />
+                      Pagos de pedidos
+                    </NavLink>
+                  )}
+                </div>
               </div>
               <NavLink to="/admin/clientes" onClick={() => setOpen(false)}>
                 <Users size={19} />
