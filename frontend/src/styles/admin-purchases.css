@@ -1,0 +1,534 @@
+.purchases-shell .admin-top {
+  height: 63px;
+  min-height: 63px;
+}
+.purchases-shell .admin-content {
+  padding-top: 14px;
+}
+.purchases-view {
+  color: #111;
+}
+.purchases-hero {
+  display: grid;
+  grid-template-columns: minmax(300px, 310px) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 17px;
+}
+.purchases-hero-title {
+  min-height: 154px;
+  padding: 13px 0 0 32px;
+  position: relative;
+}
+.purchases-hero-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 40px;
+  height: 70px;
+  width: 8px;
+  border-radius: 8px;
+  background: #ffd000;
+  box-shadow: 0 75px 0 #e6e8ed;
+}
+.purchases-hero-title > span {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+.purchases-hero-title > span::before {
+  content: '›';
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  color: #e4ae00;
+  font-size: 26px;
+}
+.purchases-hero-title h1 {
+  font-size: clamp(38px, 3vw, 46px);
+  line-height: 1.05;
+  margin: 8px 0 4px;
+  letter-spacing: -1.5px;
+}
+.purchases-hero-title p {
+  max-width: 300px;
+  color: #18202b;
+  font-size: 16px;
+  line-height: 1.3;
+  margin: 0;
+}
+.purchases-banner {
+  height: 154px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-left: 85px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #111 url('/images/admin-purchases-warehouse.png') center center / 100% 100% no-repeat;
+}
+.purchases-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #080808d9 0%, #08080888 38%, transparent 78%);
+}
+.purchases-banner::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -37px;
+  height: 100%;
+  width: 95px;
+  transform: skewX(-28deg);
+  background: #ffd000;
+}
+.purchases-banner-icon {
+  position: relative;
+  z-index: 1;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: #ffd000;
+  color: #111;
+}
+.purchases-banner strong {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+  font-size: clamp(27px, 2.2vw, 34px);
+  line-height: 1.04;
+  white-space: nowrap;
+  letter-spacing: -0.7px;
+}
+.purchases-banner em {
+  color: #ffd000;
+  font-style: normal;
+}
+.purchases-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+  margin-bottom: 17px;
+}
+.purchases-stat {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-height: 91px;
+  padding: 14px 16px;
+  border: 1px solid #e6e8ed;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 3px 10px #00000008;
+}
+.purchases-stat-2 {
+  background: #fff5f5;
+}
+.purchases-stat-icon {
+  width: 59px;
+  height: 59px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff1c0;
+  color: #aa7700;
+}
+.purchases-stat-2 .purchases-stat-icon {
+  background: #ffe1e1;
+  color: #e00000;
+}
+.purchases-stat small {
+  display: block;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.purchases-stat strong {
+  display: block;
+  font-size: 27px;
+  line-height: 1.1;
+  white-space: nowrap;
+  letter-spacing: -0.6px;
+}
+.purchases-stat-2 strong {
+  color: #d50000;
+}
+.purchases-panel {
+  border: 1px solid #e3e6ed;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 13px #0000000a;
+  overflow: hidden;
+}
+.purchases-panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 15px 10px;
+}
+.purchases-tabs {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #e2e5eb;
+  border-radius: 11px;
+  overflow: hidden;
+}
+.purchases-tabs button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-right: 1px solid #e2e5eb;
+  background: #fff;
+  padding: 8px 20px;
+  font-size: 15px;
+  font-weight: 750;
+}
+.purchases-tabs button:last-child {
+  border: 0;
+}
+.purchases-tabs button.active {
+  background: #ffd000;
+}
+.purchases-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.purchases-panel-actions .btn {
+  min-height: 44px;
+  border-radius: 11px;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 750;
+}
+.purchases-panel-actions .btn.secondary {
+  background: #fff;
+  border: 1px solid #dadee5;
+  color: #111;
+}
+.purchases-panel-actions .btn.primary {
+  background: #ffd000;
+  color: #111;
+  border: 1px solid #f6c400;
+}
+.purchases-filters {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 8px 15px 14px;
+}
+.purchases-filters .search-input {
+  width: min(560px, 45%);
+  min-height: 44px;
+  margin: 0 auto 0 0;
+  border: 1px solid #dfe2ea;
+  border-radius: 10px;
+}
+.purchases-filters .search-input input {
+  font-size: 14px;
+}
+.purchases-filters label:not(.search-input) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  min-width: 160px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid #dfe2ea;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.purchases-filters select {
+  flex: 1;
+  min-width: 80px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 750;
+}
+.purchases-panel .table-scroll {
+  padding: 0 5px;
+}
+.purchases-panel table {
+  table-layout: auto;
+  width: 100%;
+  font-size: 13px;
+}
+.purchases-panel th {
+  height: 45px;
+  border: 0;
+  background: #fff8d9;
+  color: #111;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.purchases-panel th:first-child {
+  border-radius: 10px 0 0 0;
+}
+.purchases-panel th:last-child {
+  border-radius: 0 10px 0 0;
+}
+.purchases-panel td {
+  height: 70px;
+  padding: 5px 14px;
+  border-bottom: 1px solid #e6e8ed;
+  color: #111;
+  font-size: 13px;
+}
+.purchases-panel td strong {
+  color: #111;
+  font-size: 13px;
+}
+.purchases-panel tbody tr:first-child {
+  background: #fffefa;
+}
+.purchase-operation strong {
+  display: block;
+  font-size: 15px !important;
+}
+.purchase-operation small {
+  display: block;
+  color: #495263;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.purchase-supplier {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 200px;
+}
+.purchase-supplier span {
+  width: 43px;
+  height: 43px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #fff2c8;
+  color: #a47100;
+}
+.purchase-supplier strong {
+  font-size: 13px !important;
+}
+.purchase-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.purchases-panel .badge {
+  border: 0;
+  border-radius: 17px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 750;
+  text-transform: capitalize;
+}
+.purchases-panel .badge.good {
+  background: #e5f9dd;
+  color: #087323;
+}
+.purchases-panel .badge.warn {
+  background: #fff4d2;
+  color: #865200;
+}
+.purchases-panel .badge.bad {
+  background: #ffe9e9;
+  color: #a61d28;
+}
+.purchase-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  white-space: nowrap;
+}
+.purchase-actions button {
+  min-width: 38px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 9px;
+  padding: 7px;
+  background: #ffd000;
+  color: #111;
+  font-size: 12px;
+  font-weight: 750;
+  box-shadow: 0 2px 5px #00000016;
+}
+.purchase-actions button.receive {
+  background: #007a20;
+  color: #fff;
+  padding: 7px 11px;
+}
+.purchase-actions button.view {
+  background: #e3e0ff;
+  color: #412de0;
+}
+.purchase-actions button.cancel {
+  background: #ed1720;
+  color: #fff;
+}
+.purchases-panel .table-footer {
+  min-height: 64px;
+  margin: 0 15px;
+  padding: 10px 8px;
+  font-size: 14px;
+  color: #111;
+}
+.purchases-panel .table-footer > div {
+  gap: 6px;
+}
+.purchases-panel .table-footer .icon-button,
+.purchases-panel .table-footer .page-number {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dfe3ea;
+  border-radius: 9px;
+  background: #fff;
+  color: #111;
+  font-size: 13px;
+}
+.purchases-panel .table-footer .page-number {
+  border-color: transparent;
+}
+.purchases-panel .table-footer .page-number.active {
+  border-color: #ffd000;
+  background: #ffd000;
+  font-weight: 800;
+}
+@media (max-width: 1500px) {
+  .purchases-panel {
+    overflow-x: auto;
+  }
+  .purchases-panel table {
+    min-width: 1050px;
+  }
+  .purchases-stats {
+    gap: 10px;
+  }
+  .purchases-stat {
+    gap: 9px;
+    padding: 10px;
+  }
+  .purchases-stat-icon {
+    width: 50px;
+    height: 50px;
+  }
+  .purchases-stat small {
+    font-size: 12px;
+  }
+  .purchases-stat strong {
+    font-size: 23px;
+  }
+}
+@media (max-width: 1100px) {
+  .purchases-hero {
+    grid-template-columns: 1fr;
+  }
+  .purchases-hero-title {
+    min-height: auto;
+    padding-bottom: 12px;
+  }
+  .purchases-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .purchases-panel-top {
+    flex-wrap: wrap;
+  }
+  .purchases-panel-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .purchases-filters {
+    flex-wrap: wrap;
+  }
+  .purchases-filters .search-input {
+    width: 100%;
+  }
+}
+@media (max-width: 520px) {
+  .purchases-hero {
+    gap: 8px;
+  }
+  .purchases-hero-title h1 {
+    font-size: 35px;
+  }
+  .purchases-hero-title p {
+    font-size: 14px;
+  }
+  .purchases-banner {
+    height: 130px;
+    gap: 9px;
+    padding-left: 25px;
+  }
+  .purchases-banner-icon {
+    width: 42px;
+    height: 42px;
+  }
+  .purchases-banner-icon svg {
+    width: 26px;
+  }
+  .purchases-banner strong {
+    font-size: 19px;
+  }
+  .purchases-stats {
+    gap: 8px;
+  }
+  .purchases-stat {
+    min-height: 76px;
+  }
+  .purchases-stat-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .purchases-stat small {
+    font-size: 10px;
+    white-space: normal;
+  }
+  .purchases-stat strong {
+    font-size: 20px;
+  }
+  .purchases-tabs {
+    width: 100%;
+  }
+  .purchases-tabs button {
+    flex: 1;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px;
+    font-size: 11px;
+  }
+  .purchases-panel-actions .btn {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .purchases-filters label:not(.search-input) {
+    flex: 1;
+  }
+  .purchases-panel .table-footer .page-number {
+    display: none;
+  }
+  .purchases-panel .table-footer .page-number.active {
+    display: grid;
+  }
+}

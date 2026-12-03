@@ -157,6 +157,36 @@ export async function createPurchase(u: Unit, input: any, userId: string) {
     });
   return purchase;
 }
+export async function updatePurchase(u: Unit, id: string, input: any) {
+  const purchase = await u.get('purchases', id);
+  ensure(purchase, 'Compra no encontrada', 404);
+  ensure(purchase.status === 'PENDIENTE', 'Solo se pueden editar compras pendientes', 409);
+  ensure((await u.get('suppliers', input.supplierId))?.active, 'Proveedor no disponible');
+  let total = 0;
+  for (const item of input.items) {
+    ensure((await u.get('products', item.productId))?.active, 'Producto no disponible');
+    total += item.cost * item.quantity;
+  }
+  ensure(Number.isSafeInteger(total) && total <= 2000000000, 'El total supera el límite permitido');
+  for (const item of (await u.all('purchaseItems')).filter((row) => row.purchaseId === id))
+    await u.remove('purchaseItems', item.id);
+  for (const item of input.items)
+    await u.create('purchaseItems', {
+      id: randomUUID(),
+      purchaseId: id,
+      productId: item.productId,
+      quantity: item.quantity,
+      cost: item.cost,
+      expiresAt: item.expiresAt || null,
+    });
+  return u.update('purchases', id, { supplierId: input.supplierId, total });
+}
+export async function cancelPurchase(u: Unit, id: string) {
+  const purchase = await u.get('purchases', id);
+  ensure(purchase, 'Compra no encontrada', 404);
+  ensure(purchase.status === 'PENDIENTE', 'Solo se pueden anular compras pendientes', 409);
+  return u.update('purchases', id, { status: 'ANULADA' });
+}
 export async function receivePurchase(u: Unit, id: string, userId: string) {
   const purchase = await u.get('purchases', id);
   ensure(purchase, 'Compra no encontrada', 404);

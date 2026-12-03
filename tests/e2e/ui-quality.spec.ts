@@ -72,6 +72,10 @@ test('Mi cuenta: perfil, compra y administración separados y cabecera sin recor
   await expect(page.locator('.inventory-panel tbody tr')).toHaveCount(5);
   const inventory = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
   expect(inventory.violations).toEqual([]);
+  await page.goto('/admin/compras');
+  await expect(page.locator('.purchases-panel tbody tr')).toHaveCount(3);
+  const purchases = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+  expect(purchases.violations).toEqual([]);
   for (const width of [1440, 768, 375, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/mi-cuenta');

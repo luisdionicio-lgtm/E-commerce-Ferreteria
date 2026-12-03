@@ -75,7 +75,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     isOverview ||
     pathname === '/admin/productos' ||
     pathname === '/admin/ofertas' ||
-    pathname === '/admin/inventario';
+    pathname === '/admin/inventario' ||
+    pathname === '/admin/compras';
   const periodStart = new Date();
   periodStart.setDate(periodStart.getDate() - 6);
   const periodLabel =
@@ -92,7 +93,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         (isNewShell ? 'overview-shell' : '') +
         (pathname === '/admin/productos' ? ' products-shell' : '') +
         (pathname === '/admin/ofertas' ? ' offers-shell' : '') +
-        (pathname === '/admin/inventario' ? ' inventory-shell' : '')
+        (pathname === '/admin/inventario' ? ' inventory-shell' : '') +
+        (pathname === '/admin/compras' ? ' purchases-shell' : '')
       }
     >
       {open && (
@@ -152,6 +154,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   Inventario
                 </NavLink>
               </div>
+              <NavLink to="/admin/compras" onClick={() => setOpen(false)}>
+                <ShoppingCart size={19} />
+                <span>Compras</span>
+              </NavLink>
               <div className="overview-nav-section">
                 <div className="overview-nav-heading">
                   <ShoppingCart size={19} />

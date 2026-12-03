@@ -6,6 +6,8 @@ import {
   createSale,
   cancelSale,
   createPurchase,
+  updatePurchase,
+  cancelPurchase,
   receivePurchase,
   createOrder,
 } from '../src/modules/operations/operations.service.js';
@@ -88,6 +90,30 @@ test('compra pendiente no cambia stock, recibir una vez crea lote', async () => 
     repo.transaction((u) => receivePurchase(u, purchase.id, 'admin')),
     /ya fue recibida/,
   );
+});
+test('compra pendiente se edita o anula sin modificar stock', async () => {
+  const repo = await fixture();
+  const p = (await repo.read((u) => catalog(u, true)))[0];
+  const initialStock = p.stock;
+  const input = { supplierId: 'sup-1', items: [{ productId: p.id, quantity: 2, cost: 1000 }] };
+  const purchase = await repo.transaction((u) => createPurchase(u, input, 'admin'));
+  await repo.transaction((u) =>
+    updatePurchase(u, purchase.id, {
+      supplierId: 'sup-1',
+      items: [{ productId: p.id, quantity: 3, cost: 2000 }],
+    }),
+  );
+  const revised = await repo.read((u) => u.get('purchases', purchase.id));
+  assert.equal(revised?.total, 6000);
+  assert.equal(
+    (await repo.read((u) => u.all('purchaseItems'))).find((item) => item.purchaseId === purchase.id)
+      ?.quantity,
+    3,
+  );
+  await repo.transaction((u) => cancelPurchase(u, purchase.id));
+  assert.equal((await repo.read((u) => catalog(u, true)))[0].stock, initialStock);
+  await assert.rejects(repo.transaction((u) => receivePurchase(u, purchase.id, 'admin')));
+  await assert.rejects(repo.transaction((u) => updatePurchase(u, purchase.id, input)));
 });
 test('lotes vencidos quedan fuera de stock vendible y venta', async () => {
   const repo = await fixture();

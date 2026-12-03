@@ -10,6 +10,8 @@ import {
   createSale,
   cancelSale,
   createPurchase,
+  updatePurchase,
+  cancelPurchase,
   receivePurchase,
 } from '../operations/operations.service.js';
 import { ensure } from '../../shared/errors.js';
@@ -225,6 +227,30 @@ export function adminRoutes(repo: Repository, config: PaymentConfig) {
             createPurchase(u, purchaseSchema.parse(q.body), s.locals.user.id),
           ),
         ),
+    ),
+  );
+  r.patch(
+    '/purchases/:id',
+    wrap(async (q: any, s: any) =>
+      s.json(
+        await repo.transaction(async (u) => {
+          const result = await updatePurchase(u, q.params.id, purchaseSchema.parse(q.body));
+          await audit(u, s.locals.user.id, 'EDITAR', 'purchases', q.params.id);
+          return result;
+        }),
+      ),
+    ),
+  );
+  r.post(
+    '/purchases/:id/cancel',
+    wrap(async (q: any, s: any) =>
+      s.json(
+        await repo.transaction(async (u) => {
+          const result = await cancelPurchase(u, q.params.id);
+          await audit(u, s.locals.user.id, 'ANULAR', 'purchases', q.params.id);
+          return result;
+        }),
+      ),
     ),
   );
   r.post(
