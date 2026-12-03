@@ -14,6 +14,8 @@ import {
   Box,
   Users,
   Pencil,
+  CircleX,
+  Printer,
 } from 'lucide-react';
 import { Link } from '../../state/navigation';
 import {
@@ -67,12 +69,18 @@ export default function Operations({ module }: { module: 'compras' | 'ventas' | 
       record.fulfillmentStatus || 'POR_PREPARAR'
     ] as FulfillmentStatus) || 'ENTREGADO';
   const rows = d.records.filter((r: any) => {
-    const purchaseItems =
-      module === 'compras' ? d.items.filter((item: any) => item.purchaseId === r.id) : [];
+    const relatedItems = d.items.filter(
+      (item: any) =>
+        item[module === 'compras' ? 'purchaseId' : module === 'ventas' ? 'saleId' : 'orderId'] ===
+        r.id,
+    );
     const searchText = [
       JSON.stringify(r),
       module === 'compras' ? suppliers?.find((supplier) => supplier.id === r.supplierId)?.name : '',
-      ...purchaseItems.map((item: any) => product(item.productId)?.name || ''),
+      module === 'ventas'
+        ? customers?.find((customer) => customer.id === r.customerId)?.name || 'Venta al público'
+        : '',
+      ...relatedItems.map((item: any) => product(item.productId)?.name || ''),
     ]
       .join(' ')
       .toLocaleLowerCase('es-PE');
@@ -80,7 +88,9 @@ export default function Operations({ module }: { module: 'compras' | 'ventas' | 
     return (
       searchText.includes(term.toLocaleLowerCase('es-PE')) &&
       (status === 'all' || r.status === status) &&
-      (module !== 'compras' || dateRange === 'all' || age <= Number(dateRange))
+      ((module !== 'compras' && module !== 'ventas') ||
+        dateRange === 'all' ||
+        age <= Number(dateRange))
     );
   });
   const total = lines.reduce(
@@ -250,6 +260,94 @@ export default function Operations({ module }: { module: 'compras' | 'ventas' | 
       ),
     },
   ];
+  const confirmedSales =
+    module === 'ventas' ? d.records.filter((record: any) => record.status === 'CONFIRMADA') : [];
+  const confirmedRevenue = confirmedSales.reduce(
+    (sum: number, record: any) => sum + record.total,
+    0,
+  );
+  const salesColumns = [
+    {
+      label: 'Operación',
+      render: (r: any) => (
+        <div className="sale-operation">
+          <strong>#{r.id.slice(0, 8).toUpperCase()}</strong>
+          <small>{dateLabel(r.createdAt)}</small>
+        </div>
+      ),
+    },
+    {
+      label: 'Cliente',
+      render: (r: any) => (
+        <div className="sale-customer">
+          <span>
+            <Users size={21} />
+          </span>
+          <strong>
+            {customers?.find((customer) => customer.id === r.customerId)?.name ||
+              'Cliente mostrador'}
+          </strong>
+        </div>
+      ),
+    },
+    {
+      label: 'Productos',
+      render: (r: any) => (
+        <strong>
+          {d.items
+            .filter((item: any) => item.saleId === r.id)
+            .reduce((sum: number, item: any) => sum + item.quantity, 0)}
+        </strong>
+      ),
+    },
+    {
+      label: 'Total',
+      render: (r: any) => <strong className="sale-total">{money(r.total)}</strong>,
+    },
+    {
+      label: 'Fecha',
+      render: (r: any) => (
+        <span className="sale-date">
+          <CalendarDays size={18} />
+          {dateLabel(r.createdAt)}
+        </span>
+      ),
+    },
+    { label: 'Estado', render: (r: any) => <Status value={r.status} /> },
+    {
+      label: 'Acciones',
+      render: (r: any) => (
+        <div className="sale-actions">
+          <button
+            className="view"
+            aria-label={'Ver venta ' + r.id.slice(0, 8)}
+            onClick={() => setDetail(r)}
+          >
+            <Eye size={18} />
+          </button>
+          <button
+            className="print"
+            aria-label={'Imprimir venta ' + r.id.slice(0, 8)}
+            onClick={() => {
+              setDetail(r);
+              setTimeout(() => window.print(), 150);
+            }}
+          >
+            <Printer size={18} />
+          </button>
+          {r.status === 'CONFIRMADA' && user.role === 'ADMIN' && (
+            <button
+              className="cancel"
+              aria-label={'Anular venta ' + r.id.slice(0, 8)}
+              onClick={() => setAction({ record: r, type: 'cancel' })}
+            >
+              <Trash2 size={18} />
+            </button>
+          )}
+        </div>
+      ),
+    },
+  ];
   return (
     <>
       {module === 'compras' && (
@@ -374,7 +472,135 @@ export default function Operations({ module }: { module: 'compras' | 'ventas' | 
           </section>
         </div>
       )}
-      {(kind as string) !== 'purchases' && (
+      {module === 'ventas' && (
+        <div className="sales-view">
+          <header className="sales-hero">
+            <div className="sales-hero-title">
+              <span>GESTIÓN COMERCIAL</span>
+              <h1>Ventas</h1>
+              <p>Registra, controla y supervisa cada venta confirmada de tu tienda.</p>
+            </div>
+            <div className="sales-banner">
+              <span className="sales-banner-icon">
+                <ShoppingBag size={36} />
+              </span>
+              <strong>
+                Controla tus
+                <br />
+                <em>ventas en tiempo real</em>
+              </strong>
+            </div>
+          </header>
+          <div className="sales-stats">
+            {[
+              ['Ventas registradas', d.records.length, ShoppingBag],
+              ['Ingresos confirmados', money(confirmedRevenue), Box],
+              [
+                'Ventas anuladas',
+                d.records.filter((record: any) => record.status === 'ANULADA').length,
+                CircleX,
+              ],
+              [
+                'Ticket promedio',
+                money(
+                  confirmedSales.length ? Math.round(confirmedRevenue / confirmedSales.length) : 0,
+                ),
+                Users,
+              ],
+            ].map(([label, value, Icon]: any, index) => (
+              <article className={'sales-stat sales-stat-' + index} key={label}>
+                <span className="sales-stat-icon">
+                  <Icon size={29} />
+                </span>
+                <div>
+                  <small>{label}</small>
+                  <strong>{value}</strong>
+                </div>
+              </article>
+            ))}
+          </div>
+          <section className="sales-panel">
+            <div className="sales-panel-top">
+              <div className="sales-tabs">
+                {[
+                  ['all', `Todas (${d.records.length})`, List],
+                  ['CONFIRMADA', `Confirmadas (${confirmedSales.length})`, Check],
+                  [
+                    'ANULADA',
+                    `Anuladas (${d.records.filter((record: any) => record.status === 'ANULADA').length})`,
+                    CircleX,
+                  ],
+                ].map(([value, label, Icon]: any) => (
+                  <button
+                    key={value}
+                    className={status === value ? 'active' : ''}
+                    onClick={() => setStatus(value)}
+                  >
+                    <Icon size={20} />
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div className="sales-panel-actions">
+                <ExportButton rows={rows} name="ventas" />
+                <button
+                  className="btn primary"
+                  onClick={() => {
+                    setOpen(true);
+                    setParty('');
+                    setPayment('EFECTIVO');
+                    setLines([{ productId: '', quantity: 1, cost: '', expiresAt: '' }]);
+                    setFormError('');
+                  }}
+                >
+                  <Plus size={21} />
+                  Nueva venta
+                </button>
+              </div>
+            </div>
+            <div className="sales-filters">
+              <SearchInput
+                value={term}
+                onChange={setTerm}
+                placeholder="Buscar por operación, cliente o producto…"
+              />
+              <label>
+                Fecha:{' '}
+                <select
+                  aria-label="Filtrar ventas por fecha"
+                  value={dateRange}
+                  onChange={(event) => setDateRange(event.target.value)}
+                >
+                  <option value="all">Todas</option>
+                  <option value="7">Últimos 7 días</option>
+                  <option value="30">Últimos 30 días</option>
+                </select>
+              </label>
+              <label>
+                Estado:{' '}
+                <select
+                  aria-label="Filtrar ventas por estado"
+                  value={status}
+                  onChange={(event) => setStatus(event.target.value)}
+                >
+                  <option value="all">Todos</option>
+                  <option value="CONFIRMADA">Confirmadas</option>
+                  <option value="ANULADA">Anuladas</option>
+                </select>
+              </label>
+            </div>
+            <DataTable
+              key={[status, term, dateRange].join('|')}
+              rows={rows}
+              columns={salesColumns}
+              pageSize={5}
+              numberedPagination
+              emptyText="Registra tu primera venta"
+            />
+          </section>
+        </div>
+      )}
+      {(kind as string) === 'orders' && (
         <>
           <PageHeader
             title={
