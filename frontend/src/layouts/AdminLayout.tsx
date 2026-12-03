@@ -1,6 +1,6 @@
 import UserAvatar from '../components/UserAvatar';
 import BrandLogo from '../components/BrandLogo';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/router';
 import { NavLink, Link, useNavigate, Navigate } from '../state/navigation';
 import {
@@ -65,24 +65,16 @@ const groups = [
     ],
   },
 ];
+const expandedMenu = { catalog: true, sales: true };
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, ready, signOut } = useApp();
   const [open, setOpen] = useState(false);
-  const [catalogOpen, setCatalogOpen] = useState(true);
-  const [salesOpen, setSalesOpen] = useState(true);
+  const [catalogOpen, setCatalogOpen] = useState(expandedMenu.catalog);
+  const [salesOpen, setSalesOpen] = useState(expandedMenu.sales);
   const navigate = useNavigate();
   const pathname = useRouter().pathname;
   const isOverview = pathname === '/admin/dashboard';
   const isNewShell = pathname.startsWith('/admin');
-  useEffect(() => {
-    if (
-      ['/admin/productos', '/admin/categorias', '/admin/ofertas', '/admin/inventario'].includes(
-        pathname,
-      )
-    )
-      setCatalogOpen(true);
-    if (['/admin/pedidos', '/admin/ventas', '/admin/pagos'].includes(pathname)) setSalesOpen(true);
-  }, [pathname]);
   const periodStart = new Date();
   periodStart.setDate(periodStart.getDate() - 6);
   const periodLabel =
@@ -143,7 +135,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   className="overview-nav-heading"
                   aria-expanded={catalogOpen}
                   aria-controls="catalog-nav-items"
-                  onClick={() => setCatalogOpen((value) => !value)}
+                  onClick={() => {
+                    expandedMenu.catalog = !catalogOpen;
+                    setCatalogOpen(expandedMenu.catalog);
+                  }}
                 >
                   <Package size={19} />
                   Catálogo
@@ -180,7 +175,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   className="overview-nav-heading"
                   aria-expanded={salesOpen}
                   aria-controls="sales-nav-items"
-                  onClick={() => setSalesOpen((value) => !value)}
+                  onClick={() => {
+                    expandedMenu.sales = !salesOpen;
+                    setSalesOpen(expandedMenu.sales);
+                  }}
                 >
                   <ShoppingCart size={19} />
                   Ventas

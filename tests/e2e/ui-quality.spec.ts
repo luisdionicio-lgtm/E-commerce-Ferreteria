@@ -93,9 +93,17 @@ test('Mi cuenta: perfil, compra y administración separados y cabecera sin recor
   await expect(navigation.locator('a[href="/admin/ventas"]')).toBeHidden();
   await page.getByRole('link', { name: 'Nueva venta' }).click();
   await expect(page).toHaveURL(/admin\/ventas/);
+  await expect(salesToggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(navigation.locator('a[href="/admin/ventas"]')).toBeHidden();
+  await salesToggle.click();
   await expect(salesToggle).toHaveAttribute('aria-expanded', 'true');
   await expect(navigation.locator('a[href="/admin/ventas"]')).toBeVisible();
-  await page.goto('/admin/productos');
+  await catalogToggle.click();
+  await navigation.getByRole('link', { name: 'Vista general' }).click();
+  await page.getByRole('link', { name: 'Registrar producto' }).click();
+  await expect(page).toHaveURL(/admin\/productos/);
+  await expect(catalogToggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(navigation.locator('a[href="/admin/productos"]')).toBeHidden();
   await expect(page.locator('.products-view tbody tr')).toHaveCount(8);
   const products = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
   expect(products.violations).toEqual([]);
