@@ -71,7 +71,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const navigate = useNavigate();
   const pathname = useRouter().pathname;
   const isOverview = pathname === '/admin/dashboard';
-  const isNewShell = isOverview || pathname === '/admin/productos';
+  const isNewShell = isOverview || pathname === '/admin/productos' || pathname === '/admin/ofertas';
   const periodStart = new Date();
   periodStart.setDate(periodStart.getDate() - 6);
   const periodLabel =
@@ -86,7 +86,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       className={
         'admin-shell ' +
         (isNewShell ? 'overview-shell' : '') +
-        (pathname === '/admin/productos' ? ' products-shell' : '')
+        (pathname === '/admin/productos' ? ' products-shell' : '') +
+        (pathname === '/admin/ofertas' ? ' offers-shell' : '')
       }
     >
       {open && (

@@ -63,8 +63,8 @@ test('Mi cuenta: perfil, compra y administración separados y cabecera sin recor
   const products = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
   expect(products.violations).toEqual([]);
   await page.goto('/admin/ofertas');
-  await expect(page.getByRole('heading', { name: 'Gestión de ofertas' })).toBeVisible();
-  await expect(page.locator('.admin-offer-row').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ofertas', exact: true })).toBeVisible();
+  await expect(page.locator('.offers-table tbody tr').first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ofertas', exact: true })).toHaveClass(/active/);
   const offersAdmin = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
   expect(offersAdmin.violations).toEqual([]);

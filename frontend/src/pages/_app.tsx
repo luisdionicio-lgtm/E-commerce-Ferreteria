@@ -14,6 +14,7 @@ import '../styles/favorites.css';
 import '../styles/admin-brand.css';
 import '../styles/admin-overview.css';
 import '../styles/admin-products.css';
+import '../styles/admin-offers-redesign.css';
 
 export default function App({ Component, pageProps }: AppProps) {
   return (
