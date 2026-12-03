@@ -6,6 +6,14 @@ import {
   ArrowUpRight,
   CalendarClock,
   TriangleAlert,
+  Layers3,
+  Package,
+  ArrowLeftRight,
+  Warehouse,
+  History,
+  Plus,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import { useResource, useApp, money, dateLabel } from '../../state/context';
 import {
@@ -26,19 +34,42 @@ export function Inventory() {
   const [tab, setTab] = useState('products');
   const [term, setTerm] = useState('');
   const [low, setLow] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [stockState, setStockState] = useState('all');
   const [adjust, setAdjust] = useState<any>(null);
+  const [defaultDelta, setDefaultDelta] = useState<number | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState('');
   if (loading) return <Loading />;
   if (error) return <ErrorBox message={error} />;
   const product = (id: string) => d.products.find((p: any) => p.id === id);
   const lot = (id: string) => d.lots.find((p: any) => p.id === id);
+  const categories = [
+    ...new Map(d.products.map((p: any) => [p.categoryId, p.category])).entries(),
+  ] as [string, string][];
+  const openAdjust = (row: any, delta?: number) => {
+    setAdjust(row);
+    setDefaultDelta(delta);
+    setFormError('');
+  };
   const rows = (tab === 'products' ? d.products : tab === 'lots' ? d.lots : d.movements).filter(
     (r: any) =>
-      JSON.stringify({ ...r, name: product(r.productId)?.name })
+      JSON.stringify({
+        ...r,
+        name: r.name || product(r.productId)?.name,
+        sku: r.sku || product(r.productId)?.sku,
+      })
         .toLowerCase()
         .includes(term.toLowerCase()) &&
-      (!low || tab !== 'products' || r.availableStock <= r.minStock),
+      (!low || tab !== 'products' || r.availableStock <= r.minStock) &&
+      (tab !== 'products' || categoryFilter === 'all' || r.categoryId === categoryFilter) &&
+      (tab !== 'products' ||
+        stockState === 'all' ||
+        (stockState === 'available'
+          ? r.availableStock > r.minStock
+          : stockState === 'low'
+            ? r.availableStock > 0 && r.availableStock <= r.minStock
+            : r.availableStock === 0)),
   );
   const cols =
     tab === 'products'
@@ -59,7 +90,7 @@ export function Inventory() {
           { label: 'Stock vendible', render: (p: any) => <strong>{p.availableStock}</strong> },
           { label: 'Mínimo', render: (p: any) => p.minStock },
           {
-            label: 'Situación',
+            label: 'Estado',
             render: (p: any) => (
               <Status
                 value={
@@ -71,6 +102,71 @@ export function Inventory() {
                 }
               />
             ),
+          },
+          {
+            label: 'Último movimiento',
+            render: (p: any) => {
+              const recent = d.movements.find((movement: any) => movement.productId === p.id);
+              return recent ? (
+                <span className="inventory-recent">
+                  <CalendarClock size={16} />
+                  {dateLabel(recent.createdAt)}
+                  <small className={recent.quantity >= 0 ? 'in' : 'out'}>
+                    {recent.quantity >= 0 ? 'Ingreso' : 'Salida'}
+                  </small>
+                </span>
+              ) : (
+                <span className="inventory-recent">Sin movimientos</span>
+              );
+            },
+          },
+          {
+            label: 'Acciones',
+            render: (p: any) => {
+              const today = new Date().toISOString().slice(0, 10);
+              const selected =
+                d.lots.find(
+                  (item: any) =>
+                    item.productId === p.id && (!item.expiresAt || item.expiresAt >= today),
+                ) || d.lots.find((item: any) => item.productId === p.id);
+              return (
+                <div className="inventory-actions">
+                  <button
+                    aria-label={'Ajustar stock de ' + p.name}
+                    disabled={!selected}
+                    onClick={() => openAdjust(selected)}
+                  >
+                    <Pencil size={17} />
+                  </button>
+                  <button
+                    className="history"
+                    aria-label={'Ver movimientos de ' + p.name}
+                    onClick={() => {
+                      setTab('movements');
+                      setTerm(p.name);
+                    }}
+                  >
+                    <History size={17} />
+                  </button>
+                  <button
+                    className="add"
+                    aria-label={'Agregar stock a ' + p.name}
+                    disabled={!selected}
+                    onClick={() => openAdjust(selected, 1)}
+                  >
+                    <Plus size={19} />
+                  </button>
+                  <button
+                    className="remove"
+                    aria-label={'Registrar salida de ' + p.name}
+                    disabled={!selected || selected.quantity === 0}
+                    onClick={() => openAdjust(selected, -1)}
+                  >
+                    <Trash2 size={17} />
+                  </button>
+                </div>
+              );
+            },
           },
         ]
       : tab === 'lots'
@@ -89,8 +185,7 @@ export function Inventory() {
                 <button
                   className="btn tiny secondary"
                   onClick={() => {
-                    setAdjust(r);
-                    setFormError('');
+                    openAdjust(r);
                   }}
                 >
                   <SlidersHorizontal size={15} />
@@ -135,56 +230,128 @@ export function Inventory() {
             },
           ];
   return (
-    <>
-      <PageHeader title="Inventario" subtitle="Cada entrada, salida y ajuste tiene una historia.">
-        <ExportButton rows={rows} name={'inventario-' + tab} />
-        <button className="btn primary" onClick={() => setTab('lots')}>
-          <SlidersHorizontal size={17} />
-          Ajustar stock
-        </button>
-      </PageHeader>
-      <div className="mini-stats">
-        <div>
-          <span>Unidades totales</span>
-          <strong>{d.lots.reduce((n: number, l: any) => n + l.quantity, 0)}</strong>
+    <div className="inventory-view">
+      <header className="inventory-hero">
+        <div className="inventory-hero-title">
+          <span>ALMACÉN E INVENTARIO</span>
+          <h1>Inventario</h1>
+          <p>Controla el stock de tus productos y mantén tu tienda siempre abastecida.</p>
         </div>
-        <div>
-          <span>Lotes registrados</span>
-          <strong>{d.lots.length}</strong>
-        </div>
-        <div>
-          <span>Productos bajo mínimo</span>
-          <strong className="orange-text">
-            {d.products.filter((p: any) => p.availableStock <= p.minStock && p.active).length}
+        <div className="inventory-banner">
+          <strong>
+            Control de stock
+            <br />
+            <em>en tiempo real</em>
           </strong>
         </div>
-        <div>
-          <span>Movimientos</span>
-          <strong>{d.movements.length}</strong>
-        </div>
+      </header>
+      <div className="inventory-stats">
+        {[
+          ['Unidades totales', d.lots.reduce((n: number, l: any) => n + l.quantity, 0), Package],
+          ['Lotes registrados', d.lots.length, Warehouse],
+          [
+            'Productos bajo mínimo',
+            d.products.filter((p: any) => p.availableStock <= p.minStock && p.active).length,
+            TriangleAlert,
+          ],
+          ['Movimientos', d.movements.length, ArrowLeftRight],
+        ].map(([label, value, Icon]: any, index) => (
+          <article className={'inventory-stat inventory-stat-' + index} key={label}>
+            <span className="inventory-stat-icon">
+              <Icon size={29} />
+            </span>
+            <div>
+              <small>{label}</small>
+              <strong>{value}</strong>
+            </div>
+          </article>
+        ))}
       </div>
-      <section className="panel">
-        <div className="table-toolbar">
-          <div className="table-tabs">
+      <section className="inventory-panel">
+        <div className="inventory-panel-top">
+          <div className="inventory-tabs">
             {[
-              ['products', 'Existencias'],
-              ['lots', 'Lotes'],
-              ['movements', 'Movimientos'],
-            ].map(([key, label]) => (
-              <button className={tab === key ? 'active' : ''} onClick={() => setTab(key)} key={key}>
+              ['products', 'Existencias', Layers3],
+              ['lots', 'Lotes', Warehouse],
+              ['movements', 'Movimientos', ArrowLeftRight],
+            ].map(([key, label, Icon]: any) => (
+              <button
+                key={key}
+                className={tab === key ? 'active' : ''}
+                onClick={() => {
+                  setTab(key);
+                  setTerm('');
+                }}
+              >
+                <Icon size={21} />
                 {label}
               </button>
             ))}
           </div>
-          <SearchInput value={term} onChange={setTerm} placeholder="Buscar producto o lote…" />
+          <div className="inventory-panel-actions">
+            <ExportButton rows={rows} name={'inventario-' + tab} />
+            <button
+              className="btn primary"
+              onClick={() => {
+                setTab('lots');
+                setTerm('');
+              }}
+            >
+              <SlidersHorizontal size={18} />
+              Ajustar stock
+            </button>
+          </div>
         </div>
-        {tab === 'products' && (
-          <label className="checkbox table-option">
-            <input type="checkbox" checked={low} onChange={(e) => setLow(e.target.checked)} />
-            Mostrar solo stock bajo
-          </label>
-        )}
-        <DataTable rows={rows} columns={cols} />
+        <div className="inventory-filters">
+          <SearchInput value={term} onChange={setTerm} placeholder="Buscar producto, SKU o lote…" />
+          {tab === 'products' && (
+            <>
+              <label className="inventory-select">
+                Categoría:{' '}
+                <select
+                  aria-label="Filtrar por categoría"
+                  value={categoryFilter}
+                  onChange={(event) => setCategoryFilter(event.target.value)}
+                >
+                  <option value="all">Todas</option>
+                  {categories.map(([id, name]) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="inventory-select">
+                Estado:{' '}
+                <select
+                  aria-label="Filtrar por estado de stock"
+                  value={stockState}
+                  onChange={(event) => setStockState(event.target.value)}
+                >
+                  <option value="all">Todos</option>
+                  <option value="available">Disponible</option>
+                  <option value="low">Stock bajo</option>
+                  <option value="out">Agotado</option>
+                </select>
+              </label>
+              <label className="inventory-low">
+                <input
+                  type="checkbox"
+                  checked={low}
+                  onChange={(event) => setLow(event.target.checked)}
+                />
+                Solo stock bajo
+              </label>
+            </>
+          )}
+        </div>
+        <DataTable
+          key={[tab, term, categoryFilter, stockState, low].join('|')}
+          rows={rows}
+          columns={cols}
+          pageSize={5}
+          numberedPagination
+        />
       </section>
       {adjust && (
         <Modal title="Ajustar existencias" onClose={() => !busy && setAdjust(null)}>
@@ -219,6 +386,20 @@ export function Inventory() {
               }
             }}
           >
+            {d.lots.filter((item: any) => item.productId === adjust.productId).length > 1 && (
+              <label>
+                Lote a ajustar
+                <select value={adjust.id} onChange={(event) => setAdjust(lot(event.target.value))}>
+                  {d.lots
+                    .filter((item: any) => item.productId === adjust.productId)
+                    .map((item: any) => (
+                      <option value={item.id} key={item.id}>
+                        {item.code} · {item.quantity} uds.
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
             <label>
               Cantidad a sumar o restar
               <input
@@ -227,6 +408,7 @@ export function Inventory() {
                 min={-adjust.quantity}
                 max={100000}
                 name="delta"
+                defaultValue={defaultDelta}
                 required
                 placeholder="Ejemplo: +5 o -2"
               />
@@ -259,7 +441,7 @@ export function Inventory() {
           </form>
         </Modal>
       )}
-    </>
+    </div>
   );
 }
 export function Expirations() {
