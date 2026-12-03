@@ -1,250 +1,202 @@
 import { Link } from '../../state/navigation';
 import {
-  AreaChart,
   Area,
+  AreaChart,
   CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  Tooltip,
-  ResponsiveContainer,
 } from 'recharts';
 import {
-  ArrowUpRight,
   ArrowRight,
+  BarChart3,
+  Box,
+  CalendarDays,
+  ClipboardList,
+  Layers3,
   Package,
-  Wallet,
-  ShoppingBag,
-  Boxes,
   Plus,
-  TriangleAlert,
-  CalendarClock,
-  Receipt,
-  ArrowDownLeft,
+  ShoppingCart,
+  Tag,
+  Trophy,
+  Truck,
+  Zap,
 } from 'lucide-react';
-import { useApp, useResource, money, dateLabel } from '../../state/context';
-import { PageHeader, Loading, ErrorBox, Empty, Status } from '../../components/ui';
+import { useApp, useResource, money } from '../../state/context';
+import { Loading, ErrorBox } from '../../components/ui';
+
+function ChangeBadge({ current, previous }: { current: number; previous: number }) {
+  if (!previous) return null;
+  const change = Math.round(((current - previous) / previous) * 100);
+  return (
+    <span className={'overview-change ' + (change < 0 ? 'down' : '')}>
+      {change >= 0 ? '↑ +' : '↓ '}
+      {Math.abs(change)}%
+    </span>
+  );
+}
+
 export default function Dashboard() {
   const { user } = useApp();
   const { data: d, loading, error } = useResource('/admin/dashboard');
   if (loading) return <Loading />;
   if (error) return <ErrorBox message={error} />;
   const stats = [
-    ['Ventas confirmadas', money(d.revenue), Wallet, 'Desde el inicio del registro'],
-    ['Productos activos', String(d.productCount), Package, 'En tu catálogo'],
-    ['Valor de inventario', money(d.inventoryValue), Boxes, 'Valorizado al costo'],
-    ['Pedidos pendientes', String(d.pendingOrders).padStart(2, '0'), ShoppingBag, 'Por confirmar'],
+    {
+      title: 'Ventas confirmadas',
+      value: money(d.last7Revenue),
+      icon: ShoppingCart,
+      note: 'Últimos 7 días',
+      trend: true,
+    },
+    { title: 'Productos activos', value: d.productCount, icon: Box },
+    { title: 'Valor de inventario', value: money(d.inventoryValue), icon: Layers3 },
+    { title: 'Pedidos pendientes', value: d.pendingOrders, icon: Truck },
   ];
+  const period = new Intl.DateTimeFormat('es-PE', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+  const start = new Date();
+  start.setDate(start.getDate() - 6);
   return (
-    <>
-      <PageHeader title="Vista general" subtitle="Una mirada clara a lo que pasa en tu ferretería.">
-        <span className="date-chip">
-          <CalendarClock size={16} />
-          {dateLabel(new Date().toISOString())}
-        </span>
-        <Link to="/admin/ventas" className="btn primary">
-          <Plus size={17} />
-          Nueva venta
-        </Link>
-      </PageHeader>
-      <section className="welcome-banner">
-        <div>
-          <span className="eyebrow">TU NEGOCIO, EN BUENAS MANOS</span>
-          <h2>
-            Buen día, {user.name.split(' ')[0]}.<span>Todo empieza con el control.</span>
-          </h2>
+    <div className="overview">
+      <section className="overview-banner" aria-label="Bienvenida">
+        <div className="overview-banner-copy">
+          <span>TU NEGOCIO, EN BUENAS MANOS</span>
+          <h2>Bienvenido, {user.name.split(' ')[0]}.</h2>
           <p>
-            Tienes <strong>{d.low.length} productos con stock bajo</strong> y {d.pendingOrders}{' '}
-            pedidos esperando confirmación.
+            Gestiona tus productos, ventas, inventario y más
+            <br />
+            desde un solo lugar.
           </p>
-          <Link to="/admin/inventario">
-            Revisar inventario
-            <ArrowRight size={17} />
-          </Link>
-        </div>
-        <div className="welcome-art">
-          <span className="welcome-orbit" />
-          <img src="/images/reference/tools-stanley.jpg" alt="Set de herramientas Stanley" />
-          <span className="welcome-label">
-            <i />
-            FERREMAX · GESTIÓN
-          </span>
+          <i />
         </div>
       </section>
-      <section className="stat-grid">
-        {stats.map(([label, value, Icon, note]: any, i: number) => (
-          <article className="stat-card" key={label}>
-            <div>
-              <span>{label}</span>
-              <span className={'stat-icon stat-' + i}>
-                <Icon size={19} />
-              </span>
+      <section className="overview-stats" aria-label="Indicadores del negocio">
+        {stats.map(({ title, value, icon: Icon, note, trend }, i) => (
+          <article className={'overview-stat overview-stat-' + i} key={title}>
+            <span className="overview-stat-icon">
+              <Icon size={27} strokeWidth={2} />
+            </span>
+            <div className="overview-stat-main">
+              <span>{title}</span>
+              <strong>{value}</strong>
+              {note && <small>{note}</small>}
             </div>
-            <strong>{value}</strong>
-            <small>{note}</small>
+            {trend && <ChangeBadge current={d.last7Revenue} previous={d.previous7Revenue} />}
           </article>
         ))}
       </section>
-      <section className="dashboard-grid">
-        <article className="panel revenue-panel">
-          <div className="panel-heading">
+      <section className="overview-main-grid">
+        <article className="overview-card overview-sales">
+          <div className="overview-card-title">
             <div>
-              <h3>Actividad de ventas</h3>
-              <p>Ingresos confirmados · últimos 7 días</p>
+              <BarChart3 size={27} fill="#ffcc00" color="#ffcc00" />
+              <h3>Ventas de los últimos 7 días</h3>
             </div>
-            <Link to="/admin/reportes" className="icon-button" aria-label="Ver reportes">
-              <ArrowUpRight size={19} />
-            </Link>
+            <div className="overview-sales-total">
+              <strong>{money(d.last7Revenue)}</strong>
+              <ChangeBadge current={d.last7Revenue} previous={d.previous7Revenue} />
+            </div>
           </div>
-          <div className="chart-summary">
-            <strong>{money(d.days.reduce((n: number, x: any) => n + x.total * 100, 0))}</strong>
-            <span className="chart-legend">
-              <i />
-              Ventas en soles
-            </span>
-          </div>
-          <div className="chart">
-            <ResponsiveContainer width="100%" height={235}>
-              <AreaChart data={d.days} margin={{ left: 0, right: 15, top: 16, bottom: 0 }}>
+          <div className="overview-chart">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={d.days} margin={{ left: 0, right: 15, top: 14, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="sales-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#ffd400" stopOpacity={0.3} />
-                    <stop offset="100%" stopColor="#ffd400" stopOpacity={0} />
+                  <linearGradient id="overview-sales-fill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#ffd000" stopOpacity=".38" />
+                    <stop offset="100%" stopColor="#ffd000" stopOpacity=".02" />
                   </linearGradient>
                 </defs>
-                <CartesianGrid vertical={false} stroke="#eceee8" strokeDasharray="3 3" />
+                <CartesianGrid vertical={false} stroke="#e8e8e8" />
                 <XAxis
                   dataKey="label"
-                  axisLine={false}
                   tickLine={false}
-                  tick={{ fill: '#5d625e', fontSize: 11 }}
-                  dy={8}
+                  axisLine={{ stroke: '#dedede' }}
+                  tick={{ fill: '#262626', fontSize: 13 }}
+                  dy={10}
                 />
                 <YAxis
-                  axisLine={false}
                   tickLine={false}
-                  tick={{ fill: '#5d625e', fontSize: 11 }}
-                  width={45}
+                  axisLine={false}
+                  domain={[0, (dataMax: number) => Math.max(3000, dataMax)]}
+                  tickFormatter={(value) => 'S/ ' + value.toLocaleString('es-PE')}
+                  tick={{ fill: '#303030', fontSize: 12 }}
+                  width={69}
                 />
-                <Tooltip
-                  formatter={(v: any) => ['S/ ' + Number(v).toFixed(2), 'Ventas']}
-                  contentStyle={{ border: '1px solid #e6e8e0', borderRadius: 12, fontSize: 12 }}
-                />
+                <Tooltip formatter={(value) => [money(Number(value) * 100), 'Ventas']} />
                 <Area
                   type="monotone"
                   dataKey="total"
-                  stroke="#665500"
-                  strokeWidth={2.5}
-                  fill="url(#sales-fill)"
+                  stroke="#ffc400"
+                  strokeWidth={3}
+                  dot={{ fill: '#ffc400', stroke: '#fff', strokeWidth: 2, r: 6 }}
+                  activeDot={{ r: 7 }}
+                  fill="url(#overview-sales-fill)"
                   isAnimationActive={false}
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </article>
-        <article className="panel alert-panel">
-          <div className="panel-heading">
+        <article className="overview-card overview-products">
+          <div className="overview-card-title">
             <div>
-              <h3>Requieren tu atención</h3>
-              <p>Anticípate a lo importante</p>
+              <Trophy size={27} fill="#ffcc00" color="#ffcc00" />
+              <h3>Productos más vendidos</h3>
             </div>
-            <span className="alert-number">{d.low.length + d.expiring.length}</span>
-          </div>
-          <Link className="alert-summary" to="/admin/inventario">
-            <span className="alert-symbol orange">
-              <TriangleAlert size={20} />
-            </span>
-            <div>
-              <strong>Stock por reponer</strong>
-              <small>{d.low.length} productos bajo el mínimo</small>
-            </div>
-            <ArrowUpRight size={17} />
-          </Link>
-          <Link className="alert-summary" to="/admin/vencimientos">
-            <span className="alert-symbol sage">
-              <CalendarClock size={20} />
-            </span>
-            <div>
-              <strong>Vencimientos próximos</strong>
-              <small>{d.expiring.length} lotes en los próximos 60 días</small>
-            </div>
-            <ArrowUpRight size={17} />
-          </Link>
-          <div className="alert-products">
-            {d.low.slice(0, 3).map((p: any) => (
-              <div key={p.id}>
-                <img src={p.image} alt="" />
-                <span>
-                  <strong>{p.name}</strong>
-                  <small>Mínimo: {p.minStock} unidades</small>
-                </span>
-                <b>{p.availableStock}</b>
-              </div>
-            ))}
-          </div>
-          <Link className="text-link" to="/admin/inventario">
-            Ver todos los productos
-            <ArrowRight size={16} />
-          </Link>
-        </article>
-      </section>
-      <section className="dashboard-grid bottom">
-        <article className="panel">
-          <div className="panel-heading">
-            <div>
-              <h3>Últimas ventas</h3>
-              <p>Operaciones registradas recientemente</p>
-            </div>
-            <Link className="text-link" to="/admin/ventas">
-              Ver todas
-              <ArrowUpRight size={16} />
+            <Link to="/admin/reportes">
+              Ver reporte <ArrowRight size={19} />
             </Link>
           </div>
-          {d.recentSales.length ? (
-            <div className="recent-sales">
-              {d.recentSales.map((s: any) => (
-                <div key={s.id}>
-                  <span className="sale-icon">
-                    <Receipt size={19} />
-                  </span>
-                  <div>
-                    <strong>Venta #{s.id.slice(0, 8).toUpperCase()}</strong>
-                    <small>
-                      {dateLabel(s.createdAt)} · {s.payment.toLowerCase()}
-                    </small>
-                  </div>
-                  <Status value={s.status} />
-                  <strong>{money(s.total)}</strong>
+          <div className="overview-product-list">
+            {d.topProducts.length ? (
+              d.topProducts.map((product: any) => (
+                <div key={product.id} className="overview-product-row">
+                  <img src={product.image || '/images/cement.svg'} alt="" />
+                  <strong>{product.name}</strong>
+                  <span>{product.units} uds.</span>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <Empty title="Registra tu primera venta" />
-          )}
-        </article>
-        <article className="quick-panel">
-          <span className="eyebrow">MENOS CLICS. MÁS ACCIÓN.</span>
-          <h3>Tu siguiente paso.</h3>
-          <p>Registra las operaciones que mantienen tu negocio en movimiento.</p>
-          <Link to="/admin/compras">
-            <span className="quick-icon">
-              <ArrowDownLeft size={18} />
-            </span>
-            <span>
-              Registrar compra<small>Recibe y repón tus productos</small>
-            </span>
-            <ArrowUpRight size={18} />
-          </Link>
-          <Link to="/admin/productos">
-            <span className="quick-icon">
-              <Package size={18} />
-            </span>
-            <span>
-              Gestionar productos<small>Un catálogo siempre al día</small>
-            </span>
-            <ArrowUpRight size={18} />
-          </Link>
+              ))
+            ) : (
+              <p className="overview-empty">Aún no hay productos vendidos.</p>
+            )}
+          </div>
         </article>
       </section>
-    </>
+      <section className="overview-actions" aria-label="Acciones rápidas">
+        <h3>
+          <Zap size={27} fill="#ffc900" color="#ffc900" />
+          Acciones rápidas
+        </h3>
+        <Link className="overview-action-primary" to="/admin/ventas">
+          <Plus size={26} />
+          Nueva venta
+        </Link>
+        <Link to="/admin/productos">
+          <Package size={24} />
+          Registrar producto
+        </Link>
+        <Link to="/admin/ofertas">
+          <Tag size={24} />
+          Crear oferta
+        </Link>
+        <Link to="/admin/compras">
+          <ClipboardList size={24} />
+          Reponer inventario
+        </Link>
+        <Link to="/admin/reportes">
+          <BarChart3 size={24} />
+          Ver reportes
+        </Link>
+      </section>
+      <span className="overview-period" aria-label="Periodo del gráfico">
+        <CalendarDays size={14} />
+        {period.format(start)} – {period.format(new Date())}
+      </span>
+    </div>
   );
 }

@@ -28,25 +28,23 @@ test('UI pública: fuentes locales y contraste en portada, catálogo e ingreso',
 test('Mi cuenta: perfil, compra y administración separados y cabecera sin recortes', async ({
   page,
 }) => {
-  // Garantiza que también se revise el estado con ventas cuando MySQL local está vacío.
+  // Revisa el panel con productos vendidos aunque la base local esté vacía.
   // Solo modifica la respuesta en este navegador de prueba; no escribe en la base.
   await page.route('**/api/admin/dashboard', async (route) => {
     const response = await route.fetch();
     const data = await response.json();
-    data.recentSales = [
+    data.topProducts = [
       {
-        id: 'contraste-venta-1',
-        createdAt: '2026-11-14T15:00:00.000Z',
-        payment: 'YAPE',
-        total: 3550,
-        status: 'CONFIRMADA',
+        id: 'producto-1',
+        name: 'Taladro percutor',
+        image: '/images/reference/drill-bosch.jpg',
+        units: 28,
       },
       {
-        id: 'contraste-venta-2',
-        createdAt: '2026-11-13T15:00:00.000Z',
-        payment: 'EFECTIVO',
-        total: 10500,
-        status: 'CONFIRMADA',
+        id: 'producto-2',
+        name: 'Pintura látex',
+        image: '/images/reference/paint-vencedor.jpg',
+        units: 24,
       },
     ];
     await route.fulfill({ response, json: data });
@@ -56,8 +54,8 @@ test('Mi cuenta: perfil, compra y administración separados y cabecera sin recor
   await page.getByLabel('Contraseña', { exact: true }).fill('FerreMax2026!');
   await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
   await expect(page).toHaveURL(/admin\/dashboard/);
-  await expect(page.locator('.page-header h1')).toBeVisible();
-  await expect(page.locator('.recent-sales small')).toHaveCount(2);
+  await expect(page.locator('.overview-heading strong')).toBeVisible();
+  await expect(page.locator('.overview-product-row')).toHaveCount(2);
   const dashboard = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
   expect(dashboard.violations).toEqual([]);
   await page.goto('/admin/ofertas');

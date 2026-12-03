@@ -1,6 +1,7 @@
 import UserAvatar from '../components/UserAvatar';
 import BrandLogo from '../components/BrandLogo';
 import { useState } from 'react';
+import { useRouter } from 'next/router';
 import { NavLink, Link, useNavigate, Navigate } from '../state/navigation';
 import {
   LayoutDashboard,
@@ -26,6 +27,8 @@ import {
   X,
   WalletCards,
   BadgePercent,
+  ChevronDown,
+  House,
 } from 'lucide-react';
 import { useApp } from '../state/context';
 import { Loading } from '../components/ui';
@@ -66,18 +69,25 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const { user, ready, signOut } = useApp();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const isOverview = useRouter().pathname === '/admin/dashboard';
+  const periodStart = new Date();
+  periodStart.setDate(periodStart.getDate() - 6);
+  const periodLabel =
+    periodStart.toLocaleDateString('es-PE', { day: '2-digit', month: 'short' }) +
+    ' – ' +
+    new Date().toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' });
   if (!ready) return <Loading />;
   if (!user) return <Navigate to="/ingresar" replace />;
   if (!['ADMIN', 'EMPLOYEE'].includes(user.role)) return <Navigate to="/mi-cuenta" replace />;
   return (
-    <div className="admin-shell">
+    <div className={'admin-shell ' + (isOverview ? 'overview-shell' : '')}>
       {open && (
         <button className="sidebar-scrim" aria-label="Cerrar menú" onClick={() => setOpen(false)} />
       )}
       <aside className={'sidebar ' + (open ? 'open' : '')}>
         <Link className="brand light" to="/admin/dashboard">
           <BrandLogo />
-          <small>GESTIÓN</small>
+          <small>{isOverview ? 'Administración' : 'GESTIÓN'}</small>
         </Link>
         <button
           className="mobile-close icon-button"
@@ -86,39 +96,116 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         >
           <X />
         </button>
-        <div className="workspace-chip">
-          <span className="workspace-avatar">FM</span>
-          <div>
-            <strong>FerreMax · Lima</strong>
-            <small>Espacio de trabajo</small>
-          </div>
-          <PanelLeftClose size={15} />
-        </div>
-        <nav id="admin-navigation" aria-label="Navegación del panel">
-          {groups.map((g) => (
-            <div className="nav-group" key={g.title}>
-              <p>{g.title}</p>
-              {g.items
-                .filter(
-                  ([key]) =>
-                    user.role === 'ADMIN' ||
-                    !['usuarios', 'configuracion', 'pagos', 'ofertas'].includes(key as string),
-                )
-                .map(([key, label, Icon]: any) => (
-                  <NavLink key={key} to={'/admin/' + key} onClick={() => setOpen(false)}>
-                    <Icon size={18} />
-                    <span>{label}</span>
-                    {key === 'dashboard' && <span className="nav-dot" />}
-                  </NavLink>
-                ))}
+        {!isOverview && (
+          <div className="workspace-chip">
+            <span className="workspace-avatar">FM</span>
+            <div>
+              <strong>FerreMax · Lima</strong>
+              <small>Espacio de trabajo</small>
             </div>
-          ))}
+            <PanelLeftClose size={15} />
+          </div>
+        )}
+        <nav id="admin-navigation" aria-label="Navegación del panel">
+          {isOverview ? (
+            <>
+              <NavLink to="/admin/dashboard" onClick={() => setOpen(false)}>
+                <House size={20} />
+                <span>Vista general</span>
+              </NavLink>
+              <div className="overview-nav-section">
+                <div className="overview-nav-heading">
+                  <Package size={19} />
+                  Catálogo
+                  <ChevronDown size={17} />
+                </div>
+                <NavLink to="/admin/productos">
+                  <Package size={18} />
+                  Productos
+                </NavLink>
+                <NavLink to="/admin/categorias">
+                  <Tags size={18} />
+                  Categorías
+                </NavLink>
+                {user.role === 'ADMIN' && (
+                  <NavLink to="/admin/ofertas">
+                    <BadgePercent size={18} />
+                    Ofertas
+                  </NavLink>
+                )}
+                <NavLink to="/admin/inventario">
+                  <Boxes size={18} />
+                  Inventario
+                </NavLink>
+              </div>
+              <div className="overview-nav-section">
+                <div className="overview-nav-heading">
+                  <ShoppingCart size={19} />
+                  Ventas
+                  <ChevronDown size={17} />
+                </div>
+                <NavLink to="/admin/pedidos">
+                  <ShoppingBag size={18} />
+                  Pedidos web
+                </NavLink>
+                <NavLink to="/admin/ventas">
+                  <Receipt size={18} />
+                  Ventas
+                </NavLink>
+                {user.role === 'ADMIN' && (
+                  <NavLink to="/admin/pagos">
+                    <WalletCards size={18} />
+                    Pagos
+                  </NavLink>
+                )}
+              </div>
+              <NavLink to="/admin/clientes">
+                <Users size={19} />
+                Clientes
+              </NavLink>
+              <NavLink to="/admin/proveedores">
+                <Truck size={19} />
+                Proveedores
+              </NavLink>
+              <NavLink to="/admin/reportes">
+                <ChartNoAxesCombined size={19} />
+                Reportes
+              </NavLink>
+              {user.role === 'ADMIN' && (
+                <NavLink to="/admin/configuracion">
+                  <Settings size={19} />
+                  Configuración
+                </NavLink>
+              )}
+            </>
+          ) : (
+            groups.map((g) => (
+              <div className="nav-group" key={g.title}>
+                <p>{g.title}</p>
+                {g.items
+                  .filter(
+                    ([key]) =>
+                      user.role === 'ADMIN' ||
+                      !['usuarios', 'configuracion', 'pagos', 'ofertas'].includes(key as string),
+                  )
+                  .map(([key, label, Icon]: any) => (
+                    <NavLink key={key} to={'/admin/' + key} onClick={() => setOpen(false)}>
+                      <Icon size={18} />
+                      <span>{label}</span>
+                      {key === 'dashboard' && <span className="nav-dot" />}
+                    </NavLink>
+                  ))}
+              </div>
+            ))
+          )}
         </nav>
         <div className="sidebar-bottom">
-          <Link to="/" className="store-link">
-            Ver tienda online
-            <ArrowUpRight size={17} />
-          </Link>
+          {!isOverview && (
+            <Link to="/" className="store-link">
+              Ver tienda online
+              <ArrowUpRight size={17} />
+            </Link>
+          )}
           <div className="sidebar-user">
             <UserAvatar user={user} />
             <div>
@@ -150,20 +237,38 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             >
               <Menu />
             </button>
-            <span className="breadcrumb">
-              FerreMax <span>/</span>{' '}
-              <strong>{user.role === 'ADMIN' ? 'Administración' : 'Operaciones'}</strong>
-            </span>
+            {isOverview ? (
+              <span className="overview-heading">
+                <strong>Administración</strong>
+                <small>Panel de control del negocio</small>
+              </span>
+            ) : (
+              <span className="breadcrumb">
+                FerreMax <span>/</span>{' '}
+                <strong>{user.role === 'ADMIN' ? 'Administración' : 'Operaciones'}</strong>
+              </span>
+            )}
           </div>
           <div className="top-right">
-            <Link to="/admin/productos" className="top-search">
-              <Search size={16} />
-              <span>Buscar productos</span>
-            </Link>
-            <span className="online">
-              <i />
-              Sistema activo
-            </span>
+            {!isOverview && (
+              <Link to="/admin/productos" className="top-search">
+                <Search size={16} />
+                <span>Buscar productos</span>
+              </Link>
+            )}
+            {!isOverview && (
+              <span className="online">
+                <i />
+                Sistema activo
+              </span>
+            )}
+            {isOverview && (
+              <span className="overview-date">
+                <CalendarClock size={19} />
+                {periodLabel}
+                <ChevronDown size={17} />
+              </span>
+            )}
             <Link to="/admin/vencimientos" className="icon-button" aria-label="Ver alertas">
               <Bell size={19} />
             </Link>
