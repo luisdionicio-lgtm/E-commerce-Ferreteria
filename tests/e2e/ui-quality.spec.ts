@@ -82,6 +82,70 @@ test('Mi cuenta: perfil, compra y administración separados y cabecera sin recor
   await expect(page.getByRole('link', { name: 'Ventas', exact: true })).toHaveClass(/active/);
   const sales = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
   expect(sales.violations).toEqual([]);
+  await page.route('**/api/admin/orders', async (route) => {
+    await route.fulfill({
+      json: {
+        records: [
+          {
+            id: 'pedido-uno',
+            customerName: 'Juan Rojas',
+            phone: '999123456',
+            status: 'PENDIENTE',
+            fulfillmentStatus: 'POR_PREPARAR',
+            total: 28990,
+            createdAt: new Date().toISOString(),
+          },
+          {
+            id: 'pedido-dos',
+            customerName: 'María García',
+            phone: '999123456',
+            status: 'CONFIRMADO',
+            fulfillmentStatus: 'EN_PREPARACION',
+            total: 15200,
+            createdAt: new Date().toISOString(),
+          },
+          {
+            id: 'pedido-tres',
+            customerName: 'Carlos Salinas',
+            phone: '999123456',
+            status: 'ANULADO',
+            fulfillmentStatus: 'POR_PREPARAR',
+            total: 76050,
+            createdAt: new Date().toISOString(),
+          },
+        ],
+        items: [
+          { id: 'item-uno', orderId: 'pedido-uno', productId: 'prod-1', quantity: 5, price: 5798 },
+          { id: 'item-dos', orderId: 'pedido-dos', productId: 'prod-1', quantity: 3, price: 5067 },
+          {
+            id: 'item-tres',
+            orderId: 'pedido-tres',
+            productId: 'prod-1',
+            quantity: 8,
+            price: 9506,
+          },
+        ],
+        payments: [],
+      },
+    });
+  });
+  await page.goto('/admin/pedidos');
+  await expect(page.locator('.orders-panel tbody tr')).toHaveCount(3);
+  await expect(page.getByRole('link', { name: 'Pedidos web', exact: true })).toHaveClass(/active/);
+  await page.getByRole('button', { name: 'Pendientes (1)' }).click();
+  await expect(page.locator('.orders-panel tbody tr')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Todos (3)' }).click();
+  await page.getByPlaceholder('Buscar por código, cliente o producto…').fill('María');
+  await expect(page.locator('.orders-panel tbody tr')).toHaveCount(1);
+  await page.getByPlaceholder('Buscar por código, cliente o producto…').fill('');
+  await page.getByRole('button', { name: /Ver pedido pedido-u/ }).click();
+  await expect(page.getByText('Juan Rojas').last()).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await page.getByRole('button', { name: 'Nuevo pedido' }).click();
+  await expect(page.getByRole('dialog', { name: 'Nuevo pedido web' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  const orders = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+  expect(orders.violations).toEqual([]);
   for (const width of [1440, 768, 375, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/mi-cuenta');

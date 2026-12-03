@@ -77,7 +77,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     pathname === '/admin/ofertas' ||
     pathname === '/admin/inventario' ||
     pathname === '/admin/compras' ||
-    pathname === '/admin/ventas';
+    pathname === '/admin/ventas' ||
+    pathname === '/admin/pedidos';
   const periodStart = new Date();
   periodStart.setDate(periodStart.getDate() - 6);
   const periodLabel =
@@ -96,7 +97,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         (pathname === '/admin/ofertas' ? ' offers-shell' : '') +
         (pathname === '/admin/inventario' ? ' inventory-shell' : '') +
         (pathname === '/admin/compras' ? ' purchases-shell' : '') +
-        (pathname === '/admin/ventas' ? ' sales-shell' : '')
+        (pathname === '/admin/ventas' ? ' sales-shell' : '') +
+        (pathname === '/admin/pedidos' ? ' orders-shell' : '')
       }
     >
       {open && (

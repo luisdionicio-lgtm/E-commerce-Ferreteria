@@ -4,8 +4,6 @@ import {
   Trash2,
   Check,
   Eye,
-  RotateCcw,
-  PackageCheck,
   ShoppingBag,
   Truck,
   CalendarDays,
@@ -16,6 +14,9 @@ import {
   Pencil,
   CircleX,
   Printer,
+  Store,
+  Coins,
+  CreditCard,
 } from 'lucide-react';
 import { Link } from '../../state/navigation';
 import {
@@ -26,7 +27,6 @@ import {
 } from '../orders/types';
 import { useApp, useResource, money, dateLabel } from '../../state/context';
 import {
-  PageHeader,
   DataTable,
   Modal,
   Loading,
@@ -59,6 +59,12 @@ export default function Operations({ module }: { module: 'compras' | 'ventas' | 
   const [payment, setPayment] = useState('EFECTIVO');
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState('');
+  const [orderCustomer, setOrderCustomer] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    address: '',
+  });
   if (loading) return <Loading />;
   if (error) return <ErrorBox message={error} />;
   const product = (id: string) => products?.find((p) => p.id === id);
@@ -88,9 +94,7 @@ export default function Operations({ module }: { module: 'compras' | 'ventas' | 
     return (
       searchText.includes(term.toLocaleLowerCase('es-PE')) &&
       (status === 'all' || r.status === status) &&
-      ((module !== 'compras' && module !== 'ventas') ||
-        dateRange === 'all' ||
-        age <= Number(dateRange))
+      (dateRange === 'all' || age <= Number(dateRange))
     );
   });
   const total = lines.reduce(
@@ -102,6 +106,30 @@ export default function Operations({ module }: { module: 'compras' | 'ventas' | 
   );
   const change = (i: number, key: keyof Line, value: any) =>
     setLines((old) => old.map((l, j) => (j === i ? { ...l, [key]: value } : l)));
+  const createOrderRecord = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setFormError('');
+    try {
+      await send('/admin/orders', {
+        customerName: orderCustomer.name.trim(),
+        phone: orderCustomer.phone.trim(),
+        email: orderCustomer.email.trim(),
+        address: orderCustomer.address.trim(),
+        items: lines.map((line) => ({
+          productId: line.productId,
+          quantity: Number(line.quantity),
+        })),
+      });
+      setOpen(false);
+      reload();
+      toast.success('Pedido web registrado');
+    } catch (error: any) {
+      setFormError(error.message);
+    } finally {
+      setBusy(false);
+    }
+  };
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -342,6 +370,122 @@ export default function Operations({ module }: { module: 'compras' | 'ventas' | 
               onClick={() => setAction({ record: r, type: 'cancel' })}
             >
               <Trash2 size={18} />
+            </button>
+          )}
+        </div>
+      ),
+    },
+  ];
+  const orderCounts = {
+    pending: d.records.filter((record: any) => record.status === 'PENDIENTE').length,
+    confirmed: d.records.filter((record: any) => record.status === 'CONFIRMADO').length,
+    cancelled: d.records.filter((record: any) => record.status === 'ANULADO').length,
+  };
+  const orderColumns = [
+    {
+      label: 'Pedido',
+      render: (r: any) => (
+        <div className="order-operation">
+          <strong>#{r.id.slice(0, 8).toUpperCase()}</strong>
+          <small>{dateLabel(r.createdAt)}</small>
+        </div>
+      ),
+    },
+    {
+      label: 'Cliente',
+      render: (r: any) => (
+        <div className="order-customer">
+          <span>
+            {r.customerName
+              ?.trim()
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((part: string) => part[0])
+              .join('')
+              .toUpperCase() || 'CL'}
+          </span>
+          <strong>{r.customerName}</strong>
+        </div>
+      ),
+    },
+    {
+      label: 'Productos',
+      render: (r: any) => (
+        <strong>
+          {d.items
+            .filter((item: any) => item.orderId === r.id)
+            .reduce((sum: number, item: any) => sum + item.quantity, 0)}
+        </strong>
+      ),
+    },
+    {
+      label: 'Total',
+      render: (r: any) => <strong className="order-total">{money(r.total)}</strong>,
+    },
+    { label: 'Estado', render: (r: any) => <Status value={r.status} /> },
+    {
+      label: 'Pago / entrega',
+      render: (r: any) =>
+        r.status === 'CONFIRMADO' ? (
+          <span className="order-progress">
+            <Truck size={17} />
+            {fulfillmentLabels[(r.fulfillmentStatus || 'POR_PREPARAR') as FulfillmentStatus]}
+          </span>
+        ) : r.status === 'PENDIENTE' ? (
+          <span className="order-payment">
+            <CreditCard size={17} />
+            {orderPayment(r.id) ? paymentLabels[orderPayment(r.id)!.status] : 'Pago por confirmar'}
+          </span>
+        ) : (
+          <span className="order-muted">Pedido cancelado</span>
+        ),
+    },
+    {
+      label: 'Acciones',
+      render: (r: any) => (
+        <div className="order-actions">
+          <button
+            className="view"
+            aria-label={'Ver pedido ' + r.id.slice(0, 8)}
+            onClick={() => setDetail(r)}
+          >
+            <Eye size={18} />
+          </button>
+          {r.status === 'PENDIENTE' &&
+            (orderPayment(r.id) && orderPayment(r.id)?.status !== 'CANCELADO' ? (
+              <Link
+                className="review"
+                to="/admin/pagos"
+                aria-label={'Revisar pago del pedido ' + r.id.slice(0, 8)}
+              >
+                <CreditCard size={18} />
+              </Link>
+            ) : (
+              <button
+                className="confirm"
+                aria-label={'Confirmar pedido ' + r.id.slice(0, 8)}
+                onClick={() => setAction({ record: r, type: 'confirm' })}
+              >
+                <Check size={18} />
+              </button>
+            ))}
+          {r.status === 'PENDIENTE' && (
+            <button
+              className="cancel"
+              aria-label={'Anular pedido ' + r.id.slice(0, 8)}
+              onClick={() => setAction({ record: r, type: 'cancel' })}
+            >
+              <CircleX size={18} />
+            </button>
+          )}
+          {r.status === 'CONFIRMADO' && r.fulfillmentStatus !== 'ENTREGADO' && (
+            <button
+              className="fulfillment"
+              aria-label={'Avanzar entrega del pedido ' + r.id.slice(0, 8)}
+              title={fulfillmentLabels[nextDelivery(r)]}
+              onClick={() => setAction({ record: r, type: 'fulfillment' })}
+            >
+              <Truck size={18} />
             </button>
           )}
         </div>
@@ -600,244 +744,267 @@ export default function Operations({ module }: { module: 'compras' | 'ventas' | 
           </section>
         </div>
       )}
-      {(kind as string) === 'orders' && (
-        <>
-          <PageHeader
-            title={
-              module === 'compras' ? 'Compras' : module === 'ventas' ? 'Ventas' : 'Pedidos web'
-            }
-            subtitle={
-              module === 'compras'
-                ? 'Recibe productos y mantén tu inventario abastecido.'
-                : module === 'ventas'
-                  ? 'Cada venta confirmada actualiza tu stock.'
-                  : 'Solicitudes de clientes, listas para revisar y confirmar.'
-            }
-          >
-            <ExportButton rows={rows} name={module} />
-            {module !== 'pedidos' && (
-              <button
-                className="btn primary"
-                onClick={() => {
-                  setOpen(true);
-                  setParty('');
-                  setLines([{ productId: '', quantity: 1, cost: '', expiresAt: '' }]);
-                  setFormError('');
-                }}
-              >
-                <Plus size={17} />
-                Nueva {module === 'compras' ? 'compra' : 'venta'}
-              </button>
-            )}
-          </PageHeader>
-          <div className="mini-stats three">
-            <div>
-              <span>Operaciones registradas</span>
-              <strong>{d.records.length}</strong>
+      {module === 'pedidos' && (
+        <div className="orders-view">
+          <header className="orders-hero">
+            <div className="orders-hero-title">
+              <span>GESTIÓN DE PEDIDOS</span>
+              <h1>Pedidos web</h1>
+              <p>Solicitudes de clientes, listas para revisar y confirmar.</p>
             </div>
-            <div>
-              <span>
-                Importe{' '}
-                {module === 'compras'
-                  ? 'recibido'
-                  : module === 'ventas'
-                    ? 'confirmado'
-                    : 'solicitado'}
+            <div className="orders-banner">
+              <span className="orders-banner-icon">
+                <Store size={38} />
               </span>
               <strong>
-                {money(
+                Gestiona los pedidos
+                <br />
+                <em>de tu tienda online</em>
+              </strong>
+            </div>
+          </header>
+          <div className="orders-stats">
+            {[
+              ['Operaciones registradas', d.records.length, ShoppingBag],
+              [
+                'Importe solicitado',
+                money(
                   d.records
-                    .filter((x: any) =>
-                      module === 'compras'
-                        ? x.status === 'RECIBIDA'
-                        : module === 'ventas'
-                          ? x.status === 'CONFIRMADA'
-                          : x.status !== 'ANULADO',
-                    )
-                    .reduce((n: number, x: any) => n + x.total, 0),
-                )}
-              </strong>
-            </div>
-            <div>
-              <span>{module === 'ventas' ? 'Ventas anuladas' : 'Pendientes'}</span>
-              <strong className="orange-text">
-                {
-                  d.records.filter(
-                    (x: any) => x.status === (module === 'ventas' ? 'ANULADA' : 'PENDIENTE'),
-                  ).length
-                }
-              </strong>
-            </div>
+                    .filter((record: any) => record.status !== 'ANULADO')
+                    .reduce((sum: number, record: any) => sum + record.total, 0),
+                ),
+                Coins,
+              ],
+              ['Pendientes', orderCounts.pending, Clock3],
+              ['Confirmados', orderCounts.confirmed, Check],
+            ].map(([label, value, Icon]: any, index) => (
+              <article className={'orders-stat orders-stat-' + index} key={label}>
+                <span className="orders-stat-icon">
+                  <Icon size={29} />
+                </span>
+                <div>
+                  <small>{label}</small>
+                  <strong>{value}</strong>
+                </div>
+              </article>
+            ))}
           </div>
-          <section className="panel">
-            <div className="table-toolbar">
-              <div className="table-tabs">
-                <button
-                  className={status === 'all' ? 'active' : ''}
-                  onClick={() => setStatus('all')}
-                >
-                  Todas<span>{d.records.length}</span>
-                </button>
-                {[...new Set(d.records.map((r: any) => r.status))].map((s: any) => (
+          <section className="orders-panel">
+            <div className="orders-panel-top">
+              <div className="orders-tabs">
+                {[
+                  ['all', `Todos (${d.records.length})`, List],
+                  ['PENDIENTE', `Pendientes (${orderCounts.pending})`, Clock3],
+                  ['CONFIRMADO', `Confirmados (${orderCounts.confirmed})`, Check],
+                  ['ANULADO', `Cancelados (${orderCounts.cancelled})`, CircleX],
+                ].map(([value, label, Icon]: any) => (
                   <button
-                    className={status === s ? 'active' : ''}
-                    key={s}
-                    onClick={() => setStatus(s)}
+                    key={value}
+                    className={status === value ? 'active' : ''}
+                    onClick={() => setStatus(value)}
                   >
-                    {s.toLowerCase()}
+                    <Icon size={20} />
+                    {label}
                   </button>
                 ))}
               </div>
-              <SearchInput value={term} onChange={setTerm} placeholder="Buscar código o cliente…" />
+              <div className="orders-panel-actions">
+                <ExportButton rows={rows} name="pedidos-web" />
+                <button
+                  className="btn primary"
+                  onClick={() => {
+                    setOrderCustomer({ name: '', phone: '', email: '', address: '' });
+                    setLines([{ productId: '', quantity: 1, cost: '', expiresAt: '' }]);
+                    setFormError('');
+                    setOpen(true);
+                  }}
+                >
+                  <Plus size={21} />
+                  Nuevo pedido
+                </button>
+              </div>
+            </div>
+            <div className="orders-filters">
+              <SearchInput
+                value={term}
+                onChange={setTerm}
+                placeholder="Buscar por código, cliente o producto…"
+              />
+              <label>
+                Fecha:{' '}
+                <select
+                  aria-label="Filtrar pedidos por fecha"
+                  value={dateRange}
+                  onChange={(event) => setDateRange(event.target.value)}
+                >
+                  <option value="all">Todas</option>
+                  <option value="7">Últimos 7 días</option>
+                  <option value="30">Últimos 30 días</option>
+                </select>
+              </label>
+              <label>
+                Estado:{' '}
+                <select
+                  aria-label="Filtrar pedidos por estado"
+                  value={status}
+                  onChange={(event) => setStatus(event.target.value)}
+                >
+                  <option value="all">Todos</option>
+                  <option value="PENDIENTE">Pendientes</option>
+                  <option value="CONFIRMADO">Confirmados</option>
+                  <option value="ANULADO">Cancelados</option>
+                </select>
+              </label>
             </div>
             <DataTable
+              key={[status, term, dateRange].join('|')}
               rows={rows}
-              columns={[
-                {
-                  label: 'Operación',
-                  render: (r: any) => (
-                    <div>
-                      <strong className="mono">#{r.id.slice(0, 8).toUpperCase()}</strong>
-                      <small className="cell-sub">{dateLabel(r.createdAt)}</small>
-                    </div>
-                  ),
-                },
-                {
-                  label: module === 'compras' ? 'Proveedor' : 'Cliente',
-                  render: (r: any) =>
-                    module === 'pedidos' ? (
-                      <div>
-                        <strong>{r.customerName}</strong>
-                        <small className="cell-sub">{r.phone}</small>
-                      </div>
-                    ) : module === 'compras' ? (
-                      suppliers?.find((x) => x.id === r.supplierId)?.name
-                    ) : (
-                      customers?.find((x) => x.id === r.customerId)?.name || 'Venta al público'
-                    ),
-                },
-                {
-                  label: 'Productos',
-                  render: (r: any) =>
-                    d.items
-                      .filter(
-                        (i: any) =>
-                          i[
-                            kind === 'purchases'
-                              ? 'purchaseId'
-                              : kind === 'sales'
-                                ? 'saleId'
-                                : 'orderId'
-                          ] === r.id,
-                      )
-                      .reduce((n: number, i: any) => n + i.quantity, 0),
-                },
-                { label: 'Total', render: (r: any) => <strong>{money(r.total)}</strong> },
-                { label: 'Estado', render: (r: any) => <Status value={r.status} /> },
-                ...(module === 'pedidos'
-                  ? [
-                      {
-                        label: 'Pago / entrega',
-                        render: (r: any) => (
-                          <div>
-                            <span className="cell-sub">
-                              {orderPayment(r.id)
-                                ? `${orderPayment(r.id)?.mode === 'demo' ? 'Demo · ' : ''}${paymentLabels[orderPayment(r.id)!.status]}`
-                                : 'A coordinar'}
-                            </span>
-                            {r.status === 'CONFIRMADO' && (
-                              <span className="cell-sub">
-                                {
-                                  fulfillmentLabels[
-                                    (r.fulfillmentStatus || 'POR_PREPARAR') as FulfillmentStatus
-                                  ]
-                                }
-                              </span>
-                            )}
-                          </div>
-                        ),
-                      },
-                    ]
-                  : []),
-                {
-                  label: 'Acciones',
-                  render: (r: any) => (
-                    <div className="row-actions">
-                      <button
-                        className="icon-button"
-                        onClick={() => setDetail(r)}
-                        aria-label="Ver detalle"
-                      >
-                        <Eye size={17} />
-                      </button>
-                      {module === 'compras' && r.status === 'PENDIENTE' && (
-                        <button
-                          className="btn tiny secondary"
-                          onClick={() => setAction({ record: r, type: 'receive' })}
-                        >
-                          <PackageCheck size={15} />
-                          Recibir
-                        </button>
-                      )}
-                      {module === 'ventas' &&
-                        r.status === 'CONFIRMADA' &&
-                        user.role === 'ADMIN' && (
-                          <button
-                            className="icon-button danger"
-                            aria-label="Anular venta"
-                            onClick={() => setAction({ record: r, type: 'cancel' })}
-                          >
-                            <RotateCcw size={17} />
-                          </button>
-                        )}
-                      {module === 'pedidos' &&
-                        r.status === 'CONFIRMADO' &&
-                        r.fulfillmentStatus !== 'ENTREGADO' && (
-                          <button
-                            className="btn tiny secondary"
-                            onClick={() => setAction({ record: r, type: 'fulfillment' })}
-                          >
-                            <Truck size={15} /> {fulfillmentLabels[nextDelivery(r)]}
-                          </button>
-                        )}
-                      {module === 'pedidos' && r.status === 'PENDIENTE' && (
-                        <>
-                          {orderPayment(r.id) && orderPayment(r.id)?.status !== 'CANCELADO' ? (
-                            <Link className="btn tiny secondary" to="/admin/pagos">
-                              Revisar pago
-                            </Link>
-                          ) : (
-                            <button
-                              className="btn tiny secondary"
-                              onClick={() => setAction({ record: r, type: 'confirm' })}
-                            >
-                              <Check size={15} />
-                              Confirmar
-                            </button>
-                          )}
-                          <button
-                            className="icon-button danger"
-                            aria-label="Anular pedido"
-                            onClick={() => setAction({ record: r, type: 'cancel' })}
-                          >
-                            <RotateCcw size={17} />
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  ),
-                },
-              ]}
-              emptyText={
-                module === 'pedidos'
-                  ? 'Los pedidos de la tienda aparecerán aquí'
-                  : 'Registra tu primera operación'
-              }
+              columns={orderColumns}
+              pageSize={5}
+              numberedPagination
+              emptyText="Los pedidos de la tienda aparecerán aquí"
+              recordLabel="pedidos"
             />
           </section>
-        </>
+        </div>
       )}
-      {open && (
+      {open && module === 'pedidos' && (
+        <Modal wide title="Nuevo pedido web" onClose={() => !busy && setOpen(false)}>
+          <form onSubmit={createOrderRecord}>
+            <div className="form-grid">
+              <label>
+                Cliente
+                <input
+                  required
+                  minLength={2}
+                  value={orderCustomer.name}
+                  onChange={(event) =>
+                    setOrderCustomer({ ...orderCustomer, name: event.target.value })
+                  }
+                  placeholder="Nombre del cliente"
+                />
+              </label>
+              <label>
+                Teléfono
+                <input
+                  required
+                  type="tel"
+                  pattern="\+?[0-9 ]{9,16}"
+                  value={orderCustomer.phone}
+                  onChange={(event) =>
+                    setOrderCustomer({ ...orderCustomer, phone: event.target.value })
+                  }
+                  placeholder="Número de contacto"
+                />
+              </label>
+              <label>
+                Correo (opcional)
+                <input
+                  type="email"
+                  value={orderCustomer.email}
+                  onChange={(event) =>
+                    setOrderCustomer({ ...orderCustomer, email: event.target.value })
+                  }
+                  placeholder="correo@ejemplo.com"
+                />
+              </label>
+              <label>
+                Dirección (opcional)
+                <input
+                  value={orderCustomer.address}
+                  onChange={(event) =>
+                    setOrderCustomer({ ...orderCustomer, address: event.target.value })
+                  }
+                  placeholder="Dirección de entrega"
+                />
+              </label>
+            </div>
+            <div className="form-section-title">
+              <h3>Productos</h3>
+              <button
+                type="button"
+                className="btn tiny secondary"
+                onClick={() =>
+                  setLines([...lines, { productId: '', quantity: 1, cost: '', expiresAt: '' }])
+                }
+              >
+                <Plus size={15} />
+                Añadir línea
+              </button>
+            </div>
+            <div className="operation-lines">
+              {lines.map((line, index) => (
+                <div className="operation-line" key={index}>
+                  <label>
+                    Producto
+                    <select
+                      required
+                      value={line.productId}
+                      onChange={(event) => change(index, 'productId', event.target.value)}
+                    >
+                      <option value="">Seleccionar producto</option>
+                      {products
+                        ?.filter((item) => item.active)
+                        .map((item) => (
+                          <option value={item.id} key={item.id}>
+                            {item.name} · {item.availableStock} disponibles
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                  <label>
+                    Cantidad
+                    <input
+                      required
+                      type="number"
+                      min={1}
+                      max={100000}
+                      step="1"
+                      value={line.quantity}
+                      onChange={(event) => change(index, 'quantity', Number(event.target.value))}
+                    />
+                  </label>
+                  <div className="line-total">
+                    <small>Subtotal</small>
+                    <strong>{money((product(line.productId)?.price || 0) * line.quantity)}</strong>
+                  </div>
+                  <button
+                    type="button"
+                    className="icon-button danger"
+                    disabled={lines.length === 1}
+                    aria-label="Quitar línea"
+                    onClick={() => setLines(lines.filter((_, position) => position !== index))}
+                  >
+                    <Trash2 size={17} />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="operation-total">
+              <span>Total del pedido</span>
+              <strong>{money(total)}</strong>
+            </div>
+            <p className="form-note">
+              El pedido quedará pendiente hasta que se confirme el pago y la venta.
+            </p>
+            {formError && <p className="field-error">{formError}</p>}
+            <div className="form-actions">
+              <button
+                type="button"
+                className="btn secondary"
+                disabled={busy}
+                onClick={() => setOpen(false)}
+              >
+                Cancelar
+              </button>
+              <button className="btn primary" disabled={busy}>
+                {busy ? 'Guardando…' : 'Registrar pedido'}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+      {open && module !== 'pedidos' && (
         <Modal
           wide
           title={

@@ -178,12 +178,14 @@ export function DataTable({
   emptyText = 'No hay registros',
   pageSize = 8,
   numberedPagination = false,
+  recordLabel = 'registros',
 }: {
   rows: any[];
   columns: { label: string; render: (r: any) => ReactNode }[];
   emptyText?: string;
   pageSize?: number;
   numberedPagination?: boolean;
+  recordLabel?: string;
 }) {
   const [page, setPage] = useState(1);
   const max = Math.max(1, Math.ceil(rows.length / pageSize));
@@ -214,8 +216,8 @@ export function DataTable({
       <div className="table-footer">
         <span>
           {rows.length
-            ? `${(current - 1) * pageSize + 1}–${Math.min(current * pageSize, rows.length)} de ${rows.length} registros`
-            : '0 registros'}
+            ? `${(current - 1) * pageSize + 1}–${Math.min(current * pageSize, rows.length)} de ${rows.length} ${recordLabel}`
+            : `0 ${recordLabel}`}
         </span>
         <div>
           <button

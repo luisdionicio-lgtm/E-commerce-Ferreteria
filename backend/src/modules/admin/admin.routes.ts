@@ -1,13 +1,20 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import type { Repository, Table, Unit } from '../../shared/types.js';
-import { schemas, adjustmentSchema, saleSchema, purchaseSchema } from './admin.schemas.js';
+import {
+  schemas,
+  adjustmentSchema,
+  saleSchema,
+  purchaseSchema,
+  orderSchema,
+} from './admin.schemas.js';
 import { authenticate, admin } from '../../middlewares/security.js';
 import { catalog } from '../catalog/catalog.service.js';
 import { dashboard } from '../dashboard/dashboard.service.js';
 import { adjust } from '../inventory/inventory.service.js';
 import {
   createSale,
+  createOrder,
   cancelSale,
   createPurchase,
   updatePurchase,
@@ -217,6 +224,18 @@ export function adminRoutes(repo: Repository, config: PaymentConfig) {
         ),
       ),
     );
+  r.post(
+    '/orders',
+    wrap(async (q: any, s: any) =>
+      s.status(201).json(
+        await repo.transaction(async (u) => {
+          const order = await createOrder(u, orderSchema.parse(q.body));
+          await audit(u, s.locals.user.id, 'CREAR', 'orders', order.id);
+          return order;
+        }),
+      ),
+    ),
+  );
   r.post(
     '/purchases',
     wrap(async (q: any, s: any) =>

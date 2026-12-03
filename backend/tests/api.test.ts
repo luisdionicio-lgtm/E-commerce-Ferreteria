@@ -46,6 +46,24 @@ test('API: login, roles, validación, cookie rotativa y catálogo público', asy
       body: JSON.stringify({ email: 'admin@ferremax.pe', password: 'FerreMax2026!' }),
     });
     const admin = await response.json();
+    response = await fetch(url + '/admin/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + admin.accessToken },
+      body: JSON.stringify({
+        customerName: 'Pedido de mostrador',
+        phone: '999123456',
+        items: [{ productId: 'prod-1', quantity: 1 }],
+      }),
+    });
+    assert.equal(response.status, 201);
+    const staffOrder = await response.json();
+    assert.equal(staffOrder.status, 'PENDIENTE');
+    assert.equal(staffOrder.userId, null);
+    response = await fetch(url + '/admin/orders', {
+      headers: { Authorization: 'Bearer ' + admin.accessToken },
+    });
+    assert.equal(response.status, 200);
+    assert.ok((await response.json()).records.some((record: any) => record.id === staffOrder.id));
     response = await fetch(url + '/orders', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
