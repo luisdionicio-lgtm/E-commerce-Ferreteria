@@ -127,9 +127,10 @@ test('Cliente: pedido privado, QR demo, rechazo, aprobación, entrega y devoluci
   const admin = await administrator(browser);
   try {
     await admin.page.goto('/admin/pedidos');
-    await admin.page.getByRole('textbox', { name: /Buscar código o cliente/ }).fill(name);
+    await admin.page.getByPlaceholder('Buscar por código, cliente o producto…').fill(name);
     for (const stage of ['En preparación', 'Listo para entregar', 'Entregado']) {
-      await admin.page.getByRole('button', { name: stage, exact: true }).click();
+      await admin.page.getByRole('button', { name: /Avanzar entrega del pedido/ }).click();
+      await expect(admin.page.getByRole('dialog')).toContainText(stage);
       await admin.page.getByRole('button', { name: 'Confirmar operación', exact: true }).click();
       await expect(admin.page.getByRole('dialog')).toHaveCount(0);
     }
@@ -146,10 +147,8 @@ test('Cliente: pedido privado, QR demo, rechazo, aprobación, entrega y devoluci
       ).ok(),
     ).toBeTruthy();
     await admin.page.goto('/admin/pagos');
-    await admin.page
-      .getByRole('textbox', { name: 'Buscar pedido, cliente u operación', exact: true })
-      .fill(name);
-    await admin.page.getByRole('button', { name: 'Simular devolución', exact: true }).click();
+    await admin.page.getByPlaceholder('Buscar pedido, cliente u operación…').fill(name);
+    await admin.page.getByRole('button', { name: /Registrar devolución/ }).click();
     await admin.page.getByRole('checkbox', { name: /Entiendo que/ }).check();
     await admin.page.getByRole('button', { name: 'Registrar devolución', exact: true }).click();
     await expect(admin.page.getByRole('dialog')).toHaveCount(0);
@@ -181,9 +180,7 @@ test('Revisión de pago: el reporte no aprueba, el administrador rechaza y confi
   const admin = await administrator(browser);
   try {
     await admin.page.goto('/admin/pagos');
-    await admin.page
-      .getByRole('textbox', { name: 'Buscar pedido, cliente u operación', exact: true })
-      .fill(name);
+    await admin.page.getByPlaceholder('Buscar pedido, cliente u operación…').fill(name);
     await admin.page.getByRole('button', { name: /Rechazar pago/ }).click();
     await admin.page
       .getByLabel('Nota de revisión')
@@ -197,10 +194,8 @@ test('Revisión de pago: el reporte no aprueba, el administrador rechaza y confi
       page.getByRole('heading', { name: 'Estamos revisando tu pago.', exact: true }),
     ).toBeVisible();
     await admin.page.reload();
-    await admin.page
-      .getByRole('textbox', { name: 'Buscar pedido, cliente u operación', exact: true })
-      .fill(name);
-    await admin.page.getByRole('button', { name: 'Revisar pago', exact: true }).click();
+    await admin.page.getByPlaceholder('Buscar pedido, cliente u operación…').fill(name);
+    await admin.page.getByRole('button', { name: /Aprobar pago/ }).click();
     await admin.page.getByRole('checkbox', { name: /Entiendo que/ }).check();
     await admin.page.getByRole('button', { name: 'Aprobar pago', exact: true }).click();
     await expect(admin.page.getByRole('dialog')).toHaveCount(0);

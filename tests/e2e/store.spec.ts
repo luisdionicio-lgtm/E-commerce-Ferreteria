@@ -106,8 +106,8 @@ test('Pedido web: envío, confirmación de venta y devolución de stock', async 
   expect((await signedIn).status()).toBe(200);
   await expect(page).toHaveURL(/admin\/dashboard/);
   await page.goto('/admin/pedidos');
-  await page.getByRole('textbox', { name: 'Buscar código o cliente…', exact: true }).fill(name);
-  await page.getByRole('button', { name: 'Confirmar', exact: true }).click();
+  await page.getByPlaceholder('Buscar por código, cliente o producto…').fill(name);
+  await page.getByRole('button', { name: /Confirmar pedido/ }).click();
   await page.getByRole('button', { name: 'Confirmar operación', exact: true }).click();
   await expect(page.locator('tbody')).toContainText('confirmado');
   // Restore only the sale this test created; preserve all other demo records.

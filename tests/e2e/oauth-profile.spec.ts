@@ -58,7 +58,7 @@ test('Ingreso unificado y panel: iconos, lectura, contraste y menú móvil', asy
   await page.getByLabel('Correo electrónico').fill('admin@ferremax.pe');
   await page.getByLabel('Contraseña', { exact: true }).fill('FerreMax2026!');
   await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Vista general', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Bienvenido,/ })).toBeVisible();
   for (const width of [1440, 1024, 768, 375, 320]) {
     await page.setViewportSize({ width, height: 950 });
     expect(
