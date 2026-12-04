@@ -1,9 +1,9 @@
-import Entities from '../../features/admin/Entities';
+import AdminCustomers from '../../features/admin/AdminCustomers';
 import { AdminPage } from '../../components/PageShells';
 export default function Page() {
   return (
     <AdminPage>
-      <Entities module="clientes" />
+      <AdminCustomers />
     </AdminPage>
   );
 }
