@@ -321,6 +321,26 @@ test('Mi cuenta: perfil, compra y administración separados y cabecera sin recor
   await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
   const clients = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
   expect(clients.violations).toEqual([]);
+  await page.goto('/admin/proveedores');
+  await expect(page.locator('.suppliers-panel tbody tr')).toHaveCount(3);
+  await expect(page.getByRole('link', { name: 'Proveedores', exact: true })).toHaveClass(/active/);
+  await page.getByRole('button', { name: 'Inactivos (0)' }).click();
+  await expect(page.locator('.suppliers-panel tbody tr')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Todos (3)' }).click();
+  await page.getByPlaceholder('Buscar proveedores por nombre, RUC o teléfono…').fill('Andinos');
+  await expect(page.locator('.suppliers-panel tbody tr')).toHaveCount(1);
+  await page.getByPlaceholder('Buscar proveedores por nombre, RUC o teléfono…').fill('');
+  await page.getByRole('button', { name: 'Ver proveedor Distribuidora del Pacífico' }).click();
+  await expect(page.getByRole('dialog', { name: 'Proveedor: Distribuidora del Pacífico' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await page.getByRole('button', { name: 'Editar proveedor Distribuidora del Pacífico' }).click();
+  await expect(page.getByRole('dialog', { name: 'Editar proveedor' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await page.getByRole('button', { name: 'Añadir proveedor' }).click();
+  await expect(page.getByRole('dialog', { name: 'Añadir proveedor' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  const suppliers = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+  expect(suppliers.violations).toEqual([]);
   for (const width of [1440, 768, 375, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/mi-cuenta');

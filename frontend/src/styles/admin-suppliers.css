@@ -1,0 +1,56 @@
+.suppliers-shell .admin-top {
+  height: 63px;
+  min-height: 63px;
+}
+.suppliers-shell .admin-content {
+  padding-top: 14px;
+}
+.suppliers-hero {
+  grid-template-columns: minmax(320px, 340px) minmax(0, 1fr);
+}
+.suppliers-banner {
+  background-image: url('/images/admin-suppliers-warehouse.png');
+}
+.suppliers-banner-icon {
+  color: #ffd000;
+}
+.suppliers-stat-1 .orders-stat-icon {
+  background: #fff1c0;
+  color: #9e7100;
+}
+.suppliers-stat-2 {
+  background: #f7fff6;
+}
+.suppliers-stat-2 .orders-stat-icon {
+  background: #e3f7df;
+  color: #087323;
+}
+.suppliers-stat-2 strong {
+  color: #111;
+}
+.suppliers-stat-3 {
+  background: #fff5f5;
+}
+.suppliers-stat-3 .orders-stat-icon {
+  background: #ffe1e1;
+  color: #df0000;
+}
+.suppliers-stat-3 strong {
+  color: #d50000;
+}
+.suppliers-panel table {
+  min-width: 1020px;
+}
+.suppliers-panel tbody tr:nth-child(2) .client-name > span {
+  background: #dff0ff;
+  color: #1161a4;
+}
+.suppliers-panel tbody tr:nth-child(3) .client-name > span {
+  background: #fff3c8;
+  color: #926600;
+}
+@media (max-width: 1100px) {
+  .suppliers-hero {
+    grid-template-columns: 1fr;
+  }
+}
