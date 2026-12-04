@@ -479,3 +479,7 @@ En [la web publicada](https://ferremax-luisdb.duckdns.org), el cliente registrad
 **Pagado → En revisión → Confirmación del vendedor o administrador.** Se muestra una animación violeta al enviar el pago. El botón del cliente nunca aprueba la venta: el personal revisa en **Ventas → Pagos de pedidos**, puede rechazar y permitir un reintento o aprobar. La aprobación registra pago, venta, vínculo con Clientes y salida de stock en una única transacción. Los datos quedan persistidos en TiDB.
 
 La demostración publicada requiere `PAYMENT_MODE=demo` y `PAYMENT_DEMO_PUBLIC=true` en el servidor. Se identifica como práctica en todas las pantallas y no se conecta con Yape ni con bancos. No recoge números de tarjeta, CVV, PIN ni contraseñas. Los pagos manuales reales continúan reservados al administrador y no aceptan simulaciones. La devolución demo requiere administrador.
+
+Pago de práctica confirmado por el vendedor en Chrome sobre DuckDNS (TiDB). La operación ficticia de verificación se anuló después y se registró su devolución simulada para restaurar el inventario:
+
+![Pago de práctica aprobado por vendedor en producción](docs/evidencias/2026-12-04-pagos/01-pago-aprobado-vendedor.jpg)

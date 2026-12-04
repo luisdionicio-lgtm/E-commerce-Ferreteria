@@ -129,7 +129,7 @@ export async function createRepository(): Promise<Repository> {
         try {
           return await db.$transaction(
             async (tx: Prisma.TransactionClient) => {
-              if (tidb) {
+              {
                 const locked =
                   await tx.$executeRaw`UPDATE TransactionLock SET version = version + 1 WHERE id = 'store'`;
                 if (locked !== 1)
