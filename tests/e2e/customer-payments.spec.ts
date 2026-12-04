@@ -35,12 +35,16 @@ async function checkout(page: Page) {
   ).toBeVisible();
   return order;
 }
-async function administrator(browser: Browser) {
+async function administrator(browser: Browser, employee = false) {
   const context = await browser.newContext({ baseURL: 'http://localhost:5173' });
   const page = await context.newPage();
   await page.goto('/ingresar');
-  await page.getByLabel('Correo electrónico').fill('admin@ferremax.pe');
-  await page.getByLabel('Contraseña', { exact: true }).fill('FerreMax2026!');
+  await page
+    .getByLabel('Correo electrónico')
+    .fill(employee ? 'empleado@ferremax.pe' : 'admin@ferremax.pe');
+  await page
+    .getByLabel('Contraseña', { exact: true })
+    .fill(employee ? 'Empleado2026!' : 'FerreMax2026!');
   const logged = page.waitForResponse(
     (response) =>
       response.url().endsWith('/api/auth/login') && response.request().method() === 'POST',
@@ -115,7 +119,23 @@ test('Cliente: pedido privado, QR demo, rechazo, aprobación, entrega y devoluci
   await page.screenshot({ path: info.outputPath('qr-demo-movil.png'), fullPage: true });
   await page.getByRole('button', { name: 'Simular rechazo', exact: true }).click();
   await expect(page.locator('.payment-checkout-card .order-badge')).toHaveText('Pago rechazado');
-  await page.getByRole('button', { name: 'Simular pago aprobado', exact: true }).click();
+  await page.getByLabel('Medio de pago de práctica').selectOption('TARJETA');
+  await page
+    .getByRole('button', { name: 'Pagado · enviar simulación al vendedor', exact: true })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: 'Estamos revisando tu pago.', exact: true }),
+  ).toBeVisible();
+  const reviewer = await administrator(browser, true);
+  try {
+    await reviewer.page.goto('/admin/pagos');
+    await reviewer.page.getByPlaceholder('Buscar pedido, cliente u operación…').fill(name);
+    await reviewer.page.getByRole('button', { name: /Aprobar pago/ }).click();
+    await reviewer.page.getByRole('checkbox', { name: /Entiendo que/ }).check();
+    await reviewer.page.getByRole('button', { name: 'Aprobar pago', exact: true }).click();
+  } finally {
+    await reviewer.context.close();
+  }
   await expect(
     page.getByRole('heading', { name: 'Tu pago está registrado.', exact: true }),
   ).toBeVisible();

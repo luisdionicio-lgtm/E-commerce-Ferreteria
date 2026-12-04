@@ -20,7 +20,7 @@ test(
     const { catalog } = await import('../src/modules/catalog/catalog.service.js');
     const { createPurchase, receivePurchase, createOrder, createSale, cancelSale } =
       await import('../src/modules/operations/operations.service.js');
-    const { startPayment, simulatePayment } =
+    const { startPayment, simulatePayment, reviewPayment } =
       await import('../src/modules/payments/payments.service.js');
     const { orderView } = await import('../src/modules/orders/orders.service.js');
     const repo = await createRepository();
@@ -105,9 +105,14 @@ test(
         ),
       );
       await repo.transaction((u) => startPayment(u, owned.id, 'admin', paymentConfig));
+      const payment = await repo.transaction((u) =>
+        simulatePayment(u, owned.id, 'admin', 'approved', paymentConfig),
+      );
       await Promise.all(
         [1, 2].map(() =>
-          repo.transaction((u) => simulatePayment(u, owned.id, 'admin', 'approved', paymentConfig)),
+          repo.transaction((u) =>
+            reviewPayment(u, payment.id, 'admin', 'approve', 'Confirmación de práctica'),
+          ),
         ),
       );
       assert.equal(await stock(), 2);

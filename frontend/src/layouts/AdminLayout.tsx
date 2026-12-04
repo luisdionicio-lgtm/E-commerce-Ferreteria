@@ -206,7 +206,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     <Receipt size={18} />
                     Ventas
                   </NavLink>
-                  {user.role === 'ADMIN' && (
+                  {(user.role === 'ADMIN' || user.role === 'EMPLOYEE') && (
                     <NavLink to="/admin/pagos" onClick={() => setOpen(false)}>
                       <WalletCards size={18} />
                       Pagos de pedidos

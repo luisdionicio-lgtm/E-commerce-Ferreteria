@@ -83,8 +83,18 @@ test('Pago demo: QR privado, importe inmutable, confirmación concurrente y devo
       403,
     );
     await f.repo.transaction((u) => u.update('products', 'prod-1', { price: 99999 }));
+    await f.call(path + '/simulate', f.owner.accessToken, { outcome: 'approved' });
+    assert.equal(
+      (await (await f.call(`/me/orders/${order.id}`, f.owner.accessToken)).json()).status,
+      'PENDIENTE',
+    );
     const approvals = await Promise.all(
-      [1, 2].map(() => f.call(path + '/simulate', f.owner.accessToken, { outcome: 'approved' })),
+      [1, 2].map(() =>
+        f.call(`/admin/payments/${payment.id}/review`, f.admin.accessToken, {
+          decision: 'approve',
+          note: 'Confirmación de práctica',
+        }),
+      ),
     );
     assert.deepEqual(
       approvals.map((r) => r.status),
@@ -124,7 +134,8 @@ test('Pago: stock insuficiente revierte la aprobación completa y la venta', asy
   try {
     const order = await f.order();
     const path = `/me/orders/${order.id}/payment`;
-    await f.call(path, f.owner.accessToken, {});
+    const payment = await (await f.call(path, f.owner.accessToken, {})).json();
+    await f.call(path + '/simulate', f.owner.accessToken, { outcome: 'approved' });
     const remaining = await f.repo.read(async (u) =>
       (await u.all('lots'))
         .filter((lot) => lot.productId === 'prod-1')
@@ -134,12 +145,17 @@ test('Pago: stock insuficiente revierte la aprobación completa y la venta', asy
       createSale(u, { items: [{ productId: 'prod-1', quantity: remaining }] }, 'admin'),
     );
     assert.equal(
-      (await f.call(path + '/simulate', f.owner.accessToken, { outcome: 'approved' })).status,
+      (
+        await f.call(`/admin/payments/${payment.id}/review`, f.admin.accessToken, {
+          decision: 'approve',
+          note: 'Verificación de stock',
+        })
+      ).status,
       409,
     );
     const detail = await (await f.call(`/me/orders/${order.id}`, f.owner.accessToken)).json();
     assert.equal(detail.status, 'PENDIENTE');
-    assert.equal(detail.payment.status, 'CREADO');
+    assert.equal(detail.payment.status, 'EN_REVISION');
     assert.equal(
       (
         await f.repo.read(async (u) =>
@@ -229,4 +245,71 @@ test('Configuración: simulación bloqueada en producción y QR comercial obliga
   assert.throws(() => paymentConfig({ PAYMENT_MODE: 'demo' }, true), /producción/);
   assert.throws(() => paymentConfig({ PAYMENT_MODE: 'manual' }, false), /YAPE_QR_PAYLOAD/);
   assert.equal(paymentConfig({}, true).mode, 'disabled');
+  assert.equal(
+    paymentConfig({ PAYMENT_MODE: 'demo', PAYMENT_DEMO_PUBLIC: 'true' }, true).mode,
+    'demo',
+  );
+});
+
+test('Práctica publicada: tres medios, vendedor confirma, cliente no puede aprobar ni cambiar importe', async () => {
+  const f = await fixture();
+  f.config.production = true;
+  try {
+    const employee = await (
+      await f.call('/auth/login', '', { email: 'empleado@ferremax.pe', password: 'Empleado2026!' })
+    ).json();
+    for (const method of ['YAPE', 'TRANSFERENCIA', 'TARJETA']) {
+      const order = await f.order();
+      const path = `/me/orders/${order.id}/payment`;
+      const payment = await (await f.call(path, f.owner.accessToken, { method })).json();
+      assert.equal((await (await f.call(path, f.owner.accessToken)).json()).canPay, true);
+      assert.equal(
+        (
+          await f.call(path + '/simulate', f.owner.accessToken, {
+            outcome: 'approved',
+            method,
+            amount: 1,
+          })
+        ).status,
+        400,
+      );
+      assert.equal(
+        (await f.call(path + '/simulate', f.owner.accessToken, { outcome: 'approved', method }))
+          .status,
+        200,
+      );
+      assert.equal(
+        (await (await f.call(`/me/orders/${order.id}`, f.owner.accessToken)).json()).status,
+        'PENDIENTE',
+      );
+      assert.equal(
+        (
+          await f.call(`/admin/payments/${payment.id}/review`, f.owner.accessToken, {
+            decision: 'approve',
+            note: 'Intento del cliente',
+          })
+        ).status,
+        403,
+      );
+      assert.equal(
+        (
+          await f.call(`/admin/payments/${payment.id}/review`, employee.accessToken, {
+            decision: 'approve',
+            note: 'Vendedor confirma práctica',
+          })
+        ).status,
+        200,
+      );
+      const detail = await (await f.call(path, f.owner.accessToken)).json();
+      assert.equal(detail.payment.method, method);
+      assert.equal(detail.payment.status, 'APROBADO');
+      const sale = await f.repo.read(async (u) =>
+        (await u.all('sales')).find((s) => s.orderId === order.id),
+      );
+      assert.equal(sale?.payment, method);
+      assert.ok(sale?.customerId);
+    }
+  } finally {
+    await f.close();
+  }
 });

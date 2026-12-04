@@ -1157,7 +1157,7 @@ export function Cart() {
                   <span>
                     <strong>
                       {paymentOptions.mode === 'demo'
-                        ? 'Yape · demostración'
+                        ? 'Yape, transferencia o tarjeta · práctica'
                         : 'Yape · QR del comercio'}
                     </strong>
                     <small>

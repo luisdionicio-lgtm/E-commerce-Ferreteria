@@ -155,3 +155,11 @@ Las verificaciones históricas siguientes corresponden a la entrega original.
 - Carrito y pedido público
 - Confirmar pedido crea venta
 - Responsive 390 px y navegación móvil
+
+## 2026-12-04 · Pago académico con revisión del vendedor
+
+- 26 pruebas de backend aprobadas; integración MySQL/TiDB se ejecuta separada del comando genérico.
+- Los 15 recorridos Chrome pasaron: 14 en la primera ejecución y el de navegación del menú móvil al repetirlo. Pago con tarjeta simulada confirmado por vendedor, rechazo/reintento, entrega y devolución, aislamiento entre cuentas y contraste móvil verificados.
+- Compilación backend y Next.js correcta, TypeScript y formato correctos, auditoría de dependencias de ejecución sin vulnerabilidades conocidas.
+- Los tres medios de práctica conservan el importe del pedido y el vínculo con Clientes; pulsar Pagado deja EN_REVISION sin descontar stock. La revisión del personal confirma venta e inventario de forma atómica e idempotente. Los pagos manuales reales siguen reservados a administrador.
+- Producción habilita deliberadamente la demostración con PAYMENT_MODE=demo y PAYMENT_DEMO_PUBLIC=true; no hay integración bancaria ni captura de datos de tarjeta.

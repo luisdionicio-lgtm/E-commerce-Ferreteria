@@ -25,11 +25,16 @@ export function customerPaymentRoutes(repo: Repository, config: PaymentConfig) {
   router.post(
     '/',
     wrap(async (req: any, res: any) => {
-      z.object({}).strict().parse(req.body);
+      const { method } = z
+        .object({ method: z.enum(['YAPE', 'TRANSFERENCIA', 'TARJETA']).default('YAPE') })
+        .strict()
+        .parse(req.body);
       res
         .status(201)
         .json(
-          await repo.transaction((u) => startPayment(u, req.params.id, res.locals.user.id, config)),
+          await repo.transaction((u) =>
+            startPayment(u, req.params.id, res.locals.user.id, config, method),
+          ),
         );
     }),
   );
@@ -53,13 +58,16 @@ export function customerPaymentRoutes(repo: Repository, config: PaymentConfig) {
   router.post(
     '/simulate',
     wrap(async (req: any, res: any) => {
-      const { outcome } = z
-        .object({ outcome: z.enum(['approved', 'rejected']) })
+      const { outcome, method } = z
+        .object({
+          outcome: z.enum(['approved', 'rejected']),
+          method: z.enum(['YAPE', 'TRANSFERENCIA', 'TARJETA']).default('YAPE'),
+        })
         .strict()
         .parse(req.body);
       res.json(
         await repo.transaction((u) =>
-          simulatePayment(u, req.params.id, res.locals.user.id, outcome, config),
+          simulatePayment(u, req.params.id, res.locals.user.id, outcome, config, method),
         ),
       );
     }),
@@ -87,8 +95,14 @@ export function adminPaymentRoutes(repo: Repository, config: PaymentConfig) {
   );
   router.post(
     '/:id/review',
-    admin,
     wrap(async (req: any, res: any) => {
+      const target = await repo.read((u) => u.get('payments', req.params.id));
+      ensure(
+        res.locals.user.role === 'ADMIN' ||
+          (res.locals.user.role === 'EMPLOYEE' && target?.mode === 'demo'),
+        'Requiere administrador para pagos reales',
+        403,
+      );
       const input = z
         .object({
           decision: z.enum(['approve', 'reject']),
@@ -104,7 +118,7 @@ export function adminPaymentRoutes(repo: Repository, config: PaymentConfig) {
             res.locals.user.id,
             input.decision,
             input.note,
-            config.production,
+            config.mode === 'demo',
           ),
         ),
       );
@@ -120,7 +134,7 @@ export function adminPaymentRoutes(repo: Repository, config: PaymentConfig) {
           const payment = await u.get('payments', req.params.id);
           ensure(payment?.status === 'REEMBOLSO_PENDIENTE', 'La devolución no está pendiente', 409);
           ensure(
-            !config.production || payment.mode !== 'demo',
+            config.mode === 'demo' || payment.mode !== 'demo',
             'Las devoluciones demo no se procesan en producción',
             403,
           );

@@ -22,18 +22,25 @@ export async function startPayment(
   orderId: string,
   userId: string,
   config: PaymentConfig,
+  method = 'YAPE',
 ) {
   ensure(config.mode !== 'disabled', 'Los pagos no están habilitados', 409);
   const order = await ownedOrder(u, orderId, userId);
   const existing = await paymentForOrder(u, orderId);
   if (existing) return existing;
+  ensure(['YAPE', 'TRANSFERENCIA', 'TARJETA'].includes(method), 'Medio de pago inválido');
+  ensure(
+    config.mode === 'demo' || method === 'YAPE',
+    'Este medio solo está disponible en práctica',
+    409,
+  );
   ensure(order.status === 'PENDIENTE', 'Este pedido ya fue procesado', 409);
   ensure(order.total > 0, 'Importe de pedido inválido', 409);
   const now = new Date().toISOString();
   const payment = await u.create('payments', {
     id: randomUUID(),
     orderId,
-    method: 'YAPE',
+    method,
     mode: config.mode,
     status: 'CREADO',
     amount: order.total,
@@ -60,7 +67,7 @@ export async function paymentScreen(
   const canPay = order.status === 'PENDIENTE' && ['CREADO', 'RECHAZADO'].includes(payment.status);
   // Un QR demo abre esta misma pantalla privada. Nunca imita un QR bancario.
   const payload =
-    payment.mode === 'demo' && config.mode === 'demo' && !config.production
+    payment.mode === 'demo' && config.mode === 'demo'
       ? `${config.origin}/mis-pedidos/${encodeURIComponent(order.id)}/pago?demo=1`
       : payment.mode === 'manual' && config.mode === 'manual'
         ? config.qrPayload
@@ -98,7 +105,7 @@ export async function reportPayment(
   ensure(order.status === 'PENDIENTE', 'Pedido ya procesado', 409);
   const payment = await paymentForOrder(u, orderId);
   ensure(
-    config.mode !== 'disabled' && (!config.production || payment?.mode !== 'demo'),
+    config.mode !== 'disabled' && payment?.mode === config.mode,
     'Este pago no está habilitado',
     403,
   );
@@ -145,7 +152,7 @@ export async function approvePayment(
   // Pago, venta y salida de inventario se confirman en la misma transacción.
   const sale = await createSale(
     u,
-    { orderId: order.id, items: [], payment: 'YAPE' },
+    { orderId: order.id, items: [], payment: payment.method },
     actorId,
     payment.id,
   );
@@ -168,12 +175,17 @@ export async function simulatePayment(
   userId: string,
   outcome: 'approved' | 'rejected',
   config: PaymentConfig,
+  method = 'YAPE',
 ) {
-  ensure(!config.production && config.mode === 'demo', 'La simulación no está disponible', 403);
+  ensure(config.mode === 'demo', 'La simulación no está disponible', 403);
   await ownedOrder(u, orderId, userId);
   const payment = await paymentForOrder(u, orderId);
   ensure(payment?.mode === 'demo', 'Este pago no es una demostración', 409);
-  if (outcome === 'approved') return approvePayment(u, payment.id, userId, true);
+  ensure(['CREADO', 'RECHAZADO'].includes(payment.status), 'El pago ya fue procesado', 409);
+  ensure(['YAPE', 'TRANSFERENCIA', 'TARJETA'].includes(method), 'Medio de pago inválido');
+  await u.update('payments', payment.id, { method });
+  if (outcome === 'approved')
+    return reportPayment(u, orderId, userId, `DEMO-${randomUUID()}`, config);
   ensure(['CREADO', 'RECHAZADO'].includes(payment.status), 'El pago ya fue procesado', 409);
   await audit(u, userId, 'SIMULAR_PAGO_RECHAZADO', payment.id);
   return u.update('payments', payment.id, {
@@ -188,11 +200,11 @@ export async function reviewPayment(
   actorId: string,
   decision: 'approve' | 'reject',
   note: string,
-  production = false,
+  demoEnabled = true,
 ) {
   const currentPayment = await u.get('payments', id);
   ensure(
-    !production || currentPayment?.mode !== 'demo',
+    demoEnabled || currentPayment?.mode !== 'demo',
     'Los pagos demo no se procesan en producción',
     403,
   );

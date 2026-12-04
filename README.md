@@ -219,7 +219,7 @@ El flujo comercial es **pedido sujeto a confirmación**, con historial privado y
 
 Consulta la [guía de pagos, configuración y límites](docs/PAGOS_YAPE.md) y el [diagrama del flujo](docs/diagramas/04-pedido-pago-demo.png). Los pedidos históricos o de invitados no se asignan automáticamente a una cuenta por su correo.
 
-Para las pantallas publicadas actuales, consulta [las evidencias de producción](docs/evidencias/2026-12-04/README.md). El QR demo se documenta por separado en la guía de pagos y se prueba únicamente fuera de producción.
+Para las pantallas publicadas actuales, consulta [las evidencias de producción](docs/evidencias/2026-12-04/README.md). El pago de práctica publicado se documenta en la guía de pagos; no mueve dinero.
 
 ## Probar el proyecto desde GitHub
 
@@ -238,7 +238,7 @@ Consulta la [prueba manual paso a paso](docs/PRUEBA_MANUAL.md). Ejecuta `npm tes
 
 El demo usa almacenamiento JSON persistente para probarlo sin servicios externos. El esquema relacional MySQL, sus relaciones y las instrucciones de Prisma se incluyen más abajo. `backend/data/`, sesiones locales, secretos y `node_modules/` no se publican; el seed recrea los datos de muestra.
 
-Verificación actual: 25 pruebas backend, 1 integración real TiDB en base aislada y 15 recorridos Playwright, incluyendo catálogo, carrito entre navegadores, perfil, pedidos, pago demo local, permisos y contraste. El comando genérico omite MySQL cuando no hay MYSQL_TEST_URL; ver [cómo repetir las pruebas](docs/PRUEBA_MANUAL.md). Producción está publicada en Vercel y TiDB; ver la guía de despliegue.
+Verificación actual: 26 pruebas backend, 1 integración real TiDB en base aislada y 15 recorridos Playwright, incluyendo catálogo, carrito entre navegadores, perfil, pedidos, pago demo local, permisos y contraste. El comando genérico omite MySQL cuando no hay MYSQL_TEST_URL; ver [cómo repetir las pruebas](docs/PRUEBA_MANUAL.md). Producción está publicada en Vercel y TiDB; ver la guía de despliegue.
 
 Tienda web y sistema de gestión para una ferretería. Next.js sirve las páginas por archivos y reenvía `/api` a Express. Los repositorios intercambiables JSON/MySQL mantienen la misma lógica de dominio. Interfaz en español, fotografías referenciales, diseño adaptable y formularios conectados a la API.
 
@@ -471,3 +471,11 @@ En producción se utilizan Vercel, TiDB, HTTPS, secretos privados y cuentas OAut
 ## Capturas incluidas
 
 Las capturas actuales de producción están en [docs/evidencias/2026-12-04](docs/evidencias/2026-12-04/README.md). `docs/previews` conserva el archivo histórico local y ya no se presenta como evidencia del diseño actual. La verificación se resume en [VERIFICACION.md](docs/VERIFICACION.md).
+
+## Pagos de práctica: cliente y vendedor
+
+En [la web publicada](https://ferremax-luisdb.duckdns.org), el cliente registrado crea su pedido y elige el pago de práctica. En la pantalla del pedido puede seleccionar **Yape con QR generado, transferencia o tarjeta simulada**, sin introducir datos bancarios. El QR abre el pedido privado y no es un código bancario.
+
+**Pagado → En revisión → Confirmación del vendedor o administrador.** Se muestra una animación violeta al enviar el pago. El botón del cliente nunca aprueba la venta: el personal revisa en **Ventas → Pagos de pedidos**, puede rechazar y permitir un reintento o aprobar. La aprobación registra pago, venta, vínculo con Clientes y salida de stock en una única transacción. Los datos quedan persistidos en TiDB.
+
+La demostración publicada requiere `PAYMENT_MODE=demo` y `PAYMENT_DEMO_PUBLIC=true` en el servidor. Se identifica como práctica en todas las pantallas y no se conecta con Yape ni con bancos. No recoge números de tarjeta, CVV, PIN ni contraseñas. Los pagos manuales reales continúan reservados al administrador y no aceptan simulaciones. La devolución demo requiere administrador.

@@ -16,7 +16,7 @@ Vercel ejecuta Next.js y Express en un único proyecto. La ruta `frontend/src/pa
 
 ## Variables privadas
 
-Configurar únicamente en el servidor de Vercel: `DATA_DRIVER=mysql`, `DB_FLAVOR=tidb`, `DATABASE_URL` con TLS estricto, `JWT_SECRET` aleatorio, `FRONTEND_URL=https://ferremax-luisdb.duckdns.org`, `TRUST_PROXY=1`, `PAYMENT_MODE=disabled`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_ID`, `GITHUB_SECRET`, `OAUTH_ADMIN_EMAIL` y `OAUTH_EMPLOYEE_EMAIL`. `NODE_ENV=production` lo proporciona Vercel.
+Configurar únicamente en el servidor de Vercel: `DATA_DRIVER=mysql`, `DB_FLAVOR=tidb`, `DATABASE_URL` con TLS estricto, `JWT_SECRET` aleatorio, `FRONTEND_URL=https://ferremax-luisdb.duckdns.org`, `TRUST_PROXY=1`, `PAYMENT_MODE=demo`, `PAYMENT_DEMO_PUBLIC=true` (práctica explícita sin dinero real; para deshabilitar: `PAYMENT_MODE=disabled`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_ID`, `GITHUB_SECRET`, `OAUTH_ADMIN_EMAIL` y `OAUTH_EMPLOYEE_EMAIL`. `NODE_ENV=production` lo proporciona Vercel.
 
 No usar prefijos `NEXT_PUBLIC_` para secretos. Los archivos `.env*` privados y `.vercel` están ignorados por Git y excluidos del despliegue como archivos. La aplicación usa su autenticación Express/JWT; no utiliza NextAuth ni necesita `NEXTAUTH_URL` o `NEXTAUTH_SECRET`.
 

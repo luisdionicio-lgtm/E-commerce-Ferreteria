@@ -37,7 +37,7 @@ type Action = { payment: ReviewPayment; decision: 'approve' | 'reject' | 'refund
 export default function AdminPayments() {
   const { data, loading, error } = useResource<ReviewPayment[]>('/admin/payments');
   const { data: ordersData } = useResource<{ records: { id: string }[] }>('/admin/orders');
-  const { reload } = useApp();
+  const { reload, user } = useApp();
   const [term, setTerm] = useState('');
   const [filter, setFilter] = useState('all');
   const [tab, setTab] = useState('all');
@@ -299,25 +299,26 @@ export default function AdminPayments() {
                     >
                       <Eye size={18} />
                     </button>
-                    {row.status === 'EN_REVISION' && (
-                      <>
-                        <button
-                          className="approve"
-                          aria-label={'Aprobar pago ' + orderCode(row.orderId)}
-                          onClick={() => open(row, 'approve')}
-                        >
-                          <Check size={18} />
-                        </button>
-                        <button
-                          className="reject"
-                          aria-label={'Rechazar pago ' + orderCode(row.orderId)}
-                          onClick={() => open(row, 'reject')}
-                        >
-                          <XCircle size={18} />
-                        </button>
-                      </>
-                    )}
-                    {row.status === 'REEMBOLSO_PENDIENTE' && (
+                    {row.status === 'EN_REVISION' &&
+                      (user?.role === 'ADMIN' || row.mode === 'demo') && (
+                        <>
+                          <button
+                            className="approve"
+                            aria-label={'Aprobar pago ' + orderCode(row.orderId)}
+                            onClick={() => open(row, 'approve')}
+                          >
+                            <Check size={18} />
+                          </button>
+                          <button
+                            className="reject"
+                            aria-label={'Rechazar pago ' + orderCode(row.orderId)}
+                            onClick={() => open(row, 'reject')}
+                          >
+                            <XCircle size={18} />
+                          </button>
+                        </>
+                      )}
+                    {row.status === 'REEMBOLSO_PENDIENTE' && user?.role === 'ADMIN' && (
                       <button
                         className="refund"
                         aria-label={'Registrar devolución ' + orderCode(row.orderId)}

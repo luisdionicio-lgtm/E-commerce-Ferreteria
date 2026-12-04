@@ -16,7 +16,7 @@ export function paymentConfig(
   const mode = source.PAYMENT_MODE || (production ? 'disabled' : 'demo');
   if (!['demo', 'manual', 'disabled'].includes(mode))
     throw new Error('PAYMENT_MODE debe ser demo, manual o disabled');
-  if (production && mode === 'demo')
+  if (production && mode === 'demo' && source.PAYMENT_DEMO_PUBLIC !== 'true')
     throw new Error('Los pagos de demostración no están permitidos en producción');
   const qrPayload = source.YAPE_QR_PAYLOAD?.trim() || '';
   if (

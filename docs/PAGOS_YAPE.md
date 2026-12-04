@@ -1,3 +1,19 @@
+# Pagos de práctica y QR
+
+El despliegue académico habilita la simulación con `PAYMENT_MODE=demo` y `PAYMENT_DEMO_PUBLIC=true`. En local basta `PAYMENT_MODE=demo`. Sin consentimiento explícito de configuración, producción rechaza el modo demo.
+
+El QR generado lleva al pedido privado: no es un QR bancario ni sirve para enviar dinero. El cliente elige Yape, transferencia o tarjeta simulada y pulsa **Pagado · enviar simulación al vendedor**. Una animación confirma el envío, nunca un cobro. No se solicitan datos bancarios.
+
+El pago queda EN_REVISION y el pedido PENDIENTE. Un vendedor o administrador revisa en **Ventas → Pagos de pedidos**, deja nota y confirma o rechaza. La confirmación atómica crea una sola venta, vincula el cliente y descuenta stock. Un rechazo permite reintento. La anulación de venta deja devolución pendiente; solo el administrador registra su devolución simulada. Se conservan registros y auditoría en TiDB.
+
+Los clientes solo acceden a sus pedidos; no pueden aprobar sus operaciones, cambiar importe ni enviar campos desconocidos. Una referencia duplicada se rechaza. Una aprobación sin stock revierte toda la transacción. El vendedor no puede aprobar pagos manuales reales ni registrar devoluciones.
+
+## Variante manual real, actualmente no habilitada
+
+`PAYMENT_MODE=manual` exige `YAPE_MERCHANT_NAME` y `YAPE_QR_PAYLOAD` comercial verificado. Solo permite Yape, reporte de referencia y verificación administrativa fuera del sistema. No integra un adquirente, webhook bancario ni cobro automático. Nunca reemplazar el QR de práctica por una promesa de cobro real.
+
+## Detalles técnicos
+
 # Pedidos privados y pago Yape de demostración
 
 El usuario eligió modo demo el 15/11/2026. No se han afiliado cuentas bancarias, no se cobran fondos y no se solicitan claves, PIN ni códigos de aprobación de Yape.
@@ -6,11 +22,11 @@ El usuario eligió modo demo el 15/11/2026. No se han afiliado cuentas bancarias
 
 | Modo | QR | Confirmación |
 | --- | --- | --- |
-| `demo` | URL privada del pedido, generada con QRCode; no es un QR bancario ni funciona para transferir desde Yape | Simulación del propietario o revisión administrativa de la demostración |
+| `demo` | URL privada del pedido, generada con QRCode; no es un QR bancario ni funciona para transferir desde Yape | Reporte del propietario y revisión por vendedor o administrador |
 | `manual` | Contenido exacto del QR comercial suministrado por el titular | El cliente reporta el número de operación; un administrador verifica el abono fuera del sistema antes de aprobar |
 | `disabled` | Sin inicio de pagos | Los pedidos pueden coordinarse con la tienda |
 
-La API rechaza `demo` en producción. El modo predeterminado es demo en desarrollo y disabled en producción. No hay una integración automática con los servidores de Yape; un QR o un número de operación no prueba que exista un abono.
+La API rechaza `demo` en producción si falta `PAYMENT_DEMO_PUBLIC=true`. El modo predeterminado es demo en desarrollo y disabled en producción. No hay una integración automática con los servidores de Yape; un QR o un número de operación no prueba que exista un abono.
 
 ## Configurar tu QR después
 
@@ -35,7 +51,7 @@ Para aceptación y confirmación automática se requiere contratar e integrar un
 - Confirmar pago, crear venta y descontar lotes FEFO es una sola transacción. La repetición o concurrencia no crea dos ventas.
 - Crear pedido o mostrar QR no reserva stock. Al aprobar se revalida el inventario. Si no alcanza, no se marca pago aprobado ni se crea venta parcial; en modo manual el administrador debe resolver cualquier abono externo antes de reintentar o devolverlo.
 - Informar una operación deja el pago en revisión, sin aprobarlo. Las referencias de pago no se reutilizan entre pedidos del mismo modo.
-- La revisión y el registro de devolución requieren administrador. Anular una venta devuelve stock y marca devolución pendiente; nunca afirma haber devuelto dinero automáticamente. En manual, la devolución se hace fuera del sistema y después se registra su referencia.
+- La revisión demo permite vendedor o administrador; la revisión real y el registro de devolución requieren administrador. Anular una venta devuelve stock y marca devolución pendiente; nunca afirma haber devuelto dinero automáticamente. En manual, la devolución se hace fuera del sistema y después se registra su referencia.
 - Las acciones generan auditoría con responsable y fecha. El flujo de entrega avanza por etapas y exige pedido confirmado.
 
 ## Estados
@@ -52,7 +68,7 @@ sequenceDiagram
     participant N as Next.js
     participant E as Express
     participant D as MySQL / Prisma
-    participant A as Administrador
+    participant A as Vendedor / Administrador
     C->>N: Crear pedido con sesión
     N->>E: POST /api/orders + Bearer
     E->>D: Guardar propietario, líneas e importe
@@ -65,9 +81,12 @@ sequenceDiagram
     E-->>N: QR, importe y modo configurado
     N-->>C: Pantalla de pago
     Note over C,E: En demo el QR no mueve dinero ni se comunica con Yape
-    alt Aprobación simulada en desarrollo
-      C->>N: Simular aprobación de pago demo
+    alt Pago de práctica
+      C->>N: Pulsar Pagado de práctica
       N->>E: Reenviar simulación autenticada
+      E->>D: Pago EN_REVISION, sin aprobar
+      A->>N: Revisar y aprobar el pago
+      N->>E: Reenviar decisión del personal
     else Operación enviada a revisión
       C->>N: Reportar referencia de operación
       N->>E: Reenviar reporte autenticado
@@ -118,9 +137,9 @@ Las capturas usan pedidos ficticios. `scripts/capture-orders.mjs` solo opera si 
 - `POST /api/me/orders/:id/payment`: iniciar o recuperar el pago.
 - `GET /api/me/orders/:id/payment`: QR, total, titular, modo y estado propios.
 - `POST /api/me/orders/:id/payment/report`: `{ "reference": "OPERACION-123456" }`.
-- `POST /api/me/orders/:id/payment/simulate`: `{ "outcome": "approved" }` o `rejected`, solo demo.
+- `POST /api/me/orders/:id/payment/simulate`: `{ "outcome": "approved", "method": "YAPE" }` o `rejected`, solo demo. `approved` reporta EN_REVISION, no aprueba. Métodos: `YAPE`, `TRANSFERENCIA`, `TARJETA`.
 - `GET /api/admin/payments`: revisión del personal.
-- `POST /api/admin/payments/:id/review`: decisión `approve`/`reject` y `note`, solo administrador.
+- `POST /api/admin/payments/:id/review`: decisión `approve`/`reject` y `note`; vendedor para demo, administrador para demo o manual.
 - `POST /api/admin/payments/:id/refund`: referencia de devolución; en demo puede omitirse.
 - `PATCH /api/admin/orders/:id/fulfillment`: siguiente etapa de entrega.
 

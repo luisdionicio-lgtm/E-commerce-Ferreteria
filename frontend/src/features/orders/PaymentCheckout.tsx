@@ -7,6 +7,8 @@ import {
   Copy,
   Download,
   Info,
+  CreditCard,
+  Landmark,
   QrCode,
   RefreshCw,
   ShieldCheck,
@@ -28,12 +30,16 @@ export default function PaymentCheckout({ id }: { id: string }) {
   );
   const { reload } = useApp();
   const [busy, setBusy] = useState(false);
+  const [method, setMethod] = useState('YAPE');
+  const [celebrate, setCelebrate] = useState(false);
   const [reference, setReference] = useState('');
   const act = async (path: string, body: object, message: string) => {
     if (busy) return;
     setBusy(true);
     try {
       await send(`/me/orders/${id}/payment${path}`, body);
+      if (path === '/simulate' && (body as { outcome?: string }).outcome === 'approved')
+        setCelebrate(true);
       refresh();
       reload();
       toast.success(message);
@@ -84,9 +90,17 @@ export default function PaymentCheckout({ id }: { id: string }) {
                       ? 'Este pago está cancelado.'
                       : 'Un paso más para tu proyecto.'}
           </h1>
-          <p>Pedido {orderCode(id)} · Pago con Yape</p>
+          <p>
+            Pedido {orderCode(id)} · {demo ? 'Pago de práctica' : 'Pago con Yape'}
+          </p>
         </div>
-        <img src="/images/payments/yape.png" alt="Yape" width={64} height={64} />
+        {demo && (reviewing || approved ? payment.method : method) === 'TARJETA' ? (
+          <CreditCard size={60} aria-label="Tarjeta de práctica" />
+        ) : demo && (reviewing || approved ? payment.method : method) === 'TRANSFERENCIA' ? (
+          <Landmark size={60} aria-label="Transferencia de práctica" />
+        ) : (
+          <img src="/images/payments/yape.png" alt="Yape" width={64} height={64} />
+        )}
       </header>
       {demo && (
         <div className="payment-demo-notice" role="note">
@@ -98,6 +112,13 @@ export default function PaymentCheckout({ id }: { id: string }) {
               devoluciones de esta demo son simuladas.
             </p>
           </div>
+        </div>
+      )}
+      {celebrate && demo && reviewing && (
+        <div className="practice-success" role="status">
+          <CheckCircle2 size={40} />
+          <strong>¡Pago de práctica enviado!</strong>
+          <p>Sin movimiento de dinero. Espera la confirmación del vendedor.</p>
         </div>
       )}
       {error && <ErrorBox message={error} />}
@@ -227,7 +248,7 @@ export default function PaymentCheckout({ id }: { id: string }) {
                 <strong>{demo ? 'Prueba el resultado' : 'Introduce el importe exacto'}</strong>
                 <p>
                   {demo
-                    ? 'Simula una aprobación o un rechazo, o envía el pago a revisión del administrador.'
+                    ? 'Selecciona Yape, transferencia o tarjeta de práctica y pulsa Pagado. No ingreses datos bancarios.'
                     : `Ingresa ${money(payment.amount)} en Yape y confirma allí la transferencia.`}
                 </p>
               </div>
@@ -246,24 +267,38 @@ export default function PaymentCheckout({ id }: { id: string }) {
           </ol>
           {data.canPay && demo && (
             <div className="payment-demo-actions">
+              <label className="practice-method">
+                Medio de pago de práctica
+                <select value={method} onChange={(e) => setMethod(e.target.value)} disabled={busy}>
+                  <option value="YAPE">Yape · QR simulado</option>
+                  <option value="TRANSFERENCIA">Transferencia · simulada</option>
+                  <option value="TARJETA">Tarjeta · simulada</option>
+                </select>
+              </label>
+              <p>No se solicitan números de tarjeta, CVV, claves ni transferencias reales.</p>
               <button
                 className="btn yape-action"
                 disabled={busy}
                 onClick={() =>
                   act(
                     '/simulate',
-                    { outcome: 'approved' },
-                    'Pago demo aprobado. No se transfirió dinero.',
+                    { outcome: 'approved', method },
+                    'Pago de práctica enviado al vendedor. No se transfirió dinero.',
                   )
                 }
               >
-                <CheckCircle2 size={18} /> {busy ? 'Procesando…' : 'Simular pago aprobado'}
+                <CheckCircle2 size={18} />{' '}
+                {busy ? 'Procesando…' : 'Pagado · enviar simulación al vendedor'}
               </button>
               <button
                 className="btn secondary"
                 disabled={busy}
                 onClick={() =>
-                  act('/simulate', { outcome: 'rejected' }, 'Rechazo de demostración registrado')
+                  act(
+                    '/simulate',
+                    { outcome: 'rejected', method },
+                    'Rechazo de demostración registrado',
+                  )
                 }
               >
                 <XCircle size={17} /> Simular rechazo
@@ -328,7 +363,7 @@ export default function PaymentCheckout({ id }: { id: string }) {
             <ShieldCheck size={19} />
             <p>
               {demo
-                ? 'Simulación local. No hay comunicación con servidores bancarios.'
+                ? 'Simulación de práctica. No hay comunicación con servidores bancarios.'
                 : 'La transferencia se hace en Yape. Este sistema registra la revisión manual del comercio.'}
             </p>
           </div>
