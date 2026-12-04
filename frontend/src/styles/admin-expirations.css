@@ -1,0 +1,239 @@
+.expirations-shell .admin-top {
+  height: 63px;
+  min-height: 63px;
+}
+.expirations-shell .admin-content {
+  padding-top: 14px;
+}
+.expirations-view {
+  color: #111;
+}
+.expirations-hero {
+  grid-template-columns: minmax(320px, 350px) minmax(0, 1fr);
+}
+.expirations-hero-title h1 {
+  font-size: clamp(36px, 2.75vw, 44px);
+}
+.expirations-hero-title p {
+  max-width: 350px;
+}
+.expirations-banner {
+  background-image: url('/images/admin-expirations-warehouse.png');
+}
+.expirations-banner-icon {
+  color: #ffd000;
+}
+.expirations-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 19px;
+}
+.expirations-stat {
+  min-height: 98px;
+}
+.expirations-stat-1 .orders-stat-icon {
+  background: #fff1c0;
+  color: #111;
+}
+.expirations-stat-1 strong {
+  color: #d50000;
+}
+.expirations-notice {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  min-height: 95px;
+  padding: 17px 25px;
+  margin-bottom: 18px;
+  border: 1px solid #ffecaf;
+  border-radius: 17px;
+  background: #fff7d9;
+  color: #956500;
+  box-shadow: 0 3px 10px #00000009;
+}
+.expirations-notice > svg {
+  flex: none;
+}
+.expirations-notice h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: #6d4c00;
+}
+.expirations-notice p {
+  margin: 0;
+  color: #383838;
+  font-size: 14px;
+}
+.expirations-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 17px;
+}
+.expirations-tabs {
+  gap: 8px;
+  border: 0;
+  overflow: visible;
+}
+.expirations-tabs button {
+  border: 1px solid #e7e9ef !important;
+  border-radius: 13px;
+  box-shadow: 0 2px 7px #00000008;
+}
+.expirations-tabs button.active {
+  border-color: #ffd000 !important;
+}
+.expirations-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.expirations-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 45px;
+  padding: 8px 18px;
+  border: 1px solid #e1e4eb;
+  border-radius: 13px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.expirations-toolbar .btn {
+  min-height: 45px;
+  border-radius: 13px;
+  background: #fff;
+  color: #111;
+  border: 1px solid #e1e4eb;
+  font-weight: 750;
+}
+.expirations-panel table {
+  min-width: 900px;
+}
+.expirations-panel td {
+  height: 65px;
+}
+.expiry-product {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 285px;
+}
+.expiry-product img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #fff;
+}
+.expiry-product strong {
+  font-size: 14px !important;
+}
+.expiry-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.expiry-days,
+.expiry-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  padding: 7px 12px;
+  border-radius: 13px;
+  background: #fff3cd;
+  color: #865200;
+  font-weight: 800;
+}
+.expiry-days.expired,
+.expiry-status.expired {
+  background: #ffe8e8;
+  color: #b42318;
+}
+.expiry-status {
+  gap: 8px;
+}
+.expiry-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.expiry-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.expiry-actions button {
+  width: 43px;
+  height: 41px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px #00000015;
+}
+.expiry-actions .view {
+  background: #e3e0ff;
+  color: #412de0;
+}
+.expiry-actions .edit {
+  background: #ffd000;
+  color: #111;
+}
+.expiry-form label {
+  display: block;
+  margin: 15px 0 7px;
+  font-weight: 700;
+}
+.expiry-form input {
+  width: 100%;
+  min-height: 43px;
+  padding: 8px 12px;
+  border: 1px solid #dce0e8;
+  border-radius: 9px;
+  font: inherit;
+}
+@media (max-width: 1200px) {
+  .expirations-toolbar {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+  .expirations-toolbar-right {
+    margin-left: auto;
+  }
+}
+@media (max-width: 1100px) {
+  .expirations-hero {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 680px) {
+  .expirations-stats {
+    grid-template-columns: 1fr;
+  }
+  .expirations-tabs {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .expirations-tabs button {
+    white-space: nowrap;
+    flex: none;
+  }
+  .expirations-toolbar-right {
+    flex-wrap: wrap;
+    margin-left: 0;
+  }
+  .expirations-hint {
+    white-space: normal;
+  }
+  .expirations-banner strong {
+    font-size: 16px;
+    white-space: normal;
+  }
+}

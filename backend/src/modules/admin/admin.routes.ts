@@ -4,6 +4,7 @@ import type { Repository, Table, Unit } from '../../shared/types.js';
 import {
   schemas,
   adjustmentSchema,
+  expirationSchema,
   saleSchema,
   purchaseSchema,
   orderSchema,
@@ -70,6 +71,21 @@ export function adminRoutes(repo: Repository, config: PaymentConfig) {
         })),
       ),
     ),
+  );
+  r.patch(
+    '/inventory/lots/:id/expiration',
+    admin,
+    wrap(async (q: any, s: any) => {
+      const { expiresAt } = expirationSchema.parse(q.body);
+      s.json(
+        await repo.transaction(async (u) => {
+          ensure(await u.get('lots', q.params.id), 'Lote no encontrado', 404);
+          const lot = await u.update('lots', q.params.id, { expiresAt });
+          await audit(u, s.locals.user.id, 'EDITAR_VENCIMIENTO', 'lots', q.params.id);
+          return lot;
+        }),
+      );
+    }),
   );
   r.get(
     '/alerts/:type',

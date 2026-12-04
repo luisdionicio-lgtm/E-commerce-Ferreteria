@@ -107,3 +107,4 @@ export const adjustmentSchema = z.object({
     .refine((n) => n !== 0),
   reason: z.string().trim().min(5).max(500),
 });
+export const expirationSchema = z.object({ expiresAt: date });

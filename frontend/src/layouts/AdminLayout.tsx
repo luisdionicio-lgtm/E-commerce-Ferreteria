@@ -97,7 +97,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         (pathname === '/admin/pedidos' ? ' orders-shell' : '') +
         (pathname === '/admin/pagos' ? ' payments-shell' : '') +
         (pathname === '/admin/clientes' ? ' clients-shell' : '') +
-        (pathname === '/admin/proveedores' ? ' suppliers-shell' : '')
+        (pathname === '/admin/proveedores' ? ' suppliers-shell' : '') +
+        (pathname === '/admin/vencimientos' ? ' expirations-shell' : '')
       }
     >
       {open && (

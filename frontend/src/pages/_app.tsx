@@ -22,6 +22,7 @@ import '../styles/admin-orders.css';
 import '../styles/admin-payments.css';
 import '../styles/admin-customers.css';
 import '../styles/admin-suppliers.css';
+import '../styles/admin-expirations.css';
 
 export default function App({ Component, pageProps }: AppProps) {
   return (

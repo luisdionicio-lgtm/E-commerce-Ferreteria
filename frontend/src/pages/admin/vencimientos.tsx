@@ -1,9 +1,9 @@
-import { Expirations } from '../../features/inventory/Inventory';
+import AdminExpirations from '../../features/inventory/AdminExpirations';
 import { AdminPage } from '../../components/PageShells';
 export default function Page() {
   return (
     <AdminPage>
-      <Expirations />
+      <AdminExpirations />
     </AdminPage>
   );
 }
