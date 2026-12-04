@@ -1,5 +1,19 @@
 # Verificación de esta entrega
 
+## Actualización del panel — 04/12/2026
+
+- Se integraron los 17 commits de main hasta `73bc9ea`, conservando el rediseño y las funciones del compañero en catálogo, compras, ventas, pedidos, pagos, contactos y vencimientos.
+- Se completaron Renovaciones, Reportes, Usuarios y Configuración con el mismo estilo del panel: cabeceras con imagen, indicadores, tablas, filtros, acciones y adaptación móvil.
+- Renovaciones permite consultar, buscar, filtrar pendientes/vencidas/completadas, crear, editar, ver detalles y completar con confirmación. Solo administradores modifican registros.
+- Usuarios distingue ADMIN, EMPLOYEE y CUSTOMER; permite conservar el rol de cliente al editarlo, filtrar por rol/estado, consultar detalles y desactivar con confirmación. Se mantiene la protección del propio administrador. El CSV exporta únicamente campos visibles de cuenta, nunca contraseñas o hashes.
+- Reportes conserva fechas, ingresos, ticket promedio, productos más vendidos, detalle y CSV; muestra un estado vacío explícito cuando no existen ventas confirmadas.
+- Configuración detecta cambios, permite descartarlos, guarda datos de tienda, registra las modificaciones en auditoría y muestra el historial ordenado por fecha. Se retiró la referencia de la interfaz al repositorio JSON local.
+- `npm test`: 23 aprobadas y una integración omitida en el comando genérico. Integración real en TiDB aislado: 1/1 aprobada (~76 s). `npm run build`, Prettier y auditoría de dependencias correctos; npm audit reportó cero vulnerabilidades.
+- Playwright/Chrome: 14/14 recorridos aprobados. La nueva prueba realiza operaciones en las cuatro secciones y verifica persistencia, CSV, estados, contraste en escritorio/móvil y ausencia de desbordamiento de la página. Se detectaron y corrigieron contrastes insuficientes en las etiquetas de estado y notas. El reporte usa una respuesta controlada únicamente en el navegador de prueba para verificar fechas y CSV sin registrar ventas ficticias.
+- GitHub Actions #71 del commit `a2776c9`: test-and-build y mysql-integration aprobados.
+- Producción verificada: 16 módulos del panel, tienda, catálogo, ofertas, ficha, ingreso y cuenta. Consola de la sesión revisada sin errores; API local y pública con driver mysql y sus modos correspondientes. TiDB conserva ocho migraciones, 48 productos, siete usuarios y dos renovaciones; la configuración pública coincide con la consulta directa a la base.
+- Las evidencias publicadas se capturan por separado en el Chrome del propietario, desde el dominio DuckDNS, sin interceptar respuestas ni poblar TiDB con operaciones para preparar una foto. Su registro se conserva en `docs/evidencias/2026-12-04/`.
+
 ## Producción Vercel, TiDB y DuckDNS — 02/12/2026
 
 - Dominio público HTTPS: https://ferremax-luisdb.duckdns.org. API `/api/health`: HTTP 200, `ok: true`, `driver: mysql`, `mode: production`. Certificado validado sin excepciones TLS. DNS público A `76.76.21.21`; no se modifica el dominio del proyecto anterior.

@@ -1,0 +1,241 @@
+{
+  "date": "2026-12-04",
+  "timezone": "America/Lima",
+  "browser": "Google Chrome del propietario, controlado mediante CUA",
+  "sourceCommit": "a2776c98818873c1ece398bcf75d91d7fc1bec99",
+  "site": "https://ferremax-luisdb.duckdns.org",
+  "ci": "https://github.com/luisdionicio-lgtm/E-commerce-Ferreteria/actions/runs/47440277047",
+  "userFilter": "Usuarios filtrado por @example.test: solo cuentas de prueba.",
+  "screenshots": [
+    {
+      "file": "admin-renovaciones.jpg",
+      "capturedAt": "2026-12-04T22:44:09.078Z",
+      "heading": "Renovaciones",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/admin/renovaciones",
+      "width": 1470,
+      "sha256": "819bed70a4928df357fa71c4fc12c821c68b60535ea5d62844a017da922d3a4e"
+    },
+    {
+      "file": "admin-reportes.jpg",
+      "capturedAt": "2026-12-04T22:44:17.622Z",
+      "heading": "Reportes",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/admin/reportes",
+      "width": 1470,
+      "sha256": "bc95df14991bbba93cca2b29acdc33429ea8a414cc770c50627c42f137f7709e"
+    },
+    {
+      "file": "admin-usuarios.jpg",
+      "capturedAt": "2026-12-04T22:51:02.511Z",
+      "heading": "Usuarios",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/admin/usuarios",
+      "width": 1470,
+      "sha256": "2b4d69f3e3f2c1a7e8271086a16b928ec2f5f7e0de0bdb4b81331ad2027b6e0d"
+    },
+    {
+      "file": "admin-configuracion.jpg",
+      "capturedAt": "2026-12-04T22:44:33.737Z",
+      "heading": "Configuración",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/admin/configuracion",
+      "width": 1470,
+      "sha256": "38fe147bb3c657b73e62c219527925b2dd61d817ac4d7f64ae2b10b3148378b1"
+    },
+    {
+      "file": "admin-dashboard.jpg",
+      "capturedAt": "2026-12-04T22:44:58.812Z",
+      "heading": "Bienvenido, Luis.",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/admin/dashboard",
+      "width": 1470,
+      "sha256": "19fa5dc662194c1e4f5c01a69ed6b6cc0d2a62c2e149ab7f9b3db156a7379141"
+    },
+    {
+      "file": "admin-productos.jpg",
+      "capturedAt": "2026-12-04T22:45:02.199Z",
+      "heading": "Productos",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/admin/productos",
+      "width": 1470,
+      "sha256": "1fba4a222c95dd2d88efc319ce9920d96f75a504fb8059e69456181ab7aad22d"
+    },
+    {
+      "file": "admin-ofertas.jpg",
+      "capturedAt": "2026-12-04T22:45:05.915Z",
+      "heading": "Ofertas",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/admin/ofertas",
+      "width": 1470,
+      "sha256": "009c5687f4083da1311eb7db89f214085dc51d6e0090baf27f754b897cee4c7b"
+    },
+    {
+      "file": "admin-categorias.jpg",
+      "capturedAt": "2026-12-04T22:45:14.868Z",
+      "heading": "Categorías",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/admin/categorias",
+      "width": 1470,
+      "sha256": "682794fab96a1b40632e1c77e75f860accd854fd17647a6716c3998906e8a196"
+    },
+    {
+      "file": "admin-inventario.jpg",
+      "capturedAt": "2026-12-04T22:45:19.078Z",
+      "heading": "Inventario",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/admin/inventario",
+      "width": 1470,
+      "sha256": "332f73f59ae412a81a29c616628da9461b04225a752349ea90f31750783af9ca"
+    },
+    {
+      "file": "admin-compras.jpg",
+      "capturedAt": "2026-12-04T22:45:22.346Z",
+      "heading": "Compras",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/admin/compras",
+      "width": 1470,
+      "sha256": "6e16a4cb692619ec9b836d49cf8f5931a92b8f13b42f92d05eb9ad52f2211060"
+    },
+    {
+      "file": "admin-ventas.jpg",
+      "capturedAt": "2026-12-04T22:45:25.601Z",
+      "heading": "Ventas",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/admin/ventas",
+      "width": 1470,
+      "sha256": "1610b0f55032a8dab1e6d9593cce2fa3a1941184fc8c3e0af4c00879b95b50b8"
+    },
+    {
+      "file": "admin-pedidos.jpg",
+      "capturedAt": "2026-12-04T22:45:39.166Z",
+      "heading": "Pedidos web",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/admin/pedidos",
+      "width": 1470,
+      "sha256": "bf38f1312e834c0c8c4586f0acd3321de43f14ce6167571af25e900640a8d564"
+    },
+    {
+      "file": "admin-pagos.jpg",
+      "capturedAt": "2026-12-04T22:45:42.951Z",
+      "heading": "Pagos de pedidos",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/admin/pagos",
+      "width": 1470,
+      "sha256": "3489e4c3a67914fc17b6960d3e3912731c007180dffd923d526a25533a68b96f"
+    },
+    {
+      "file": "admin-vencimientos.jpg",
+      "capturedAt": "2026-12-04T22:45:46.804Z",
+      "heading": "Vencimientos",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/admin/vencimientos",
+      "width": 1470,
+      "sha256": "781149956f1062d9f2c2e5d51161db7d3e51fbf6e0a21777ac4d375f0f87f8c6"
+    },
+    {
+      "file": "admin-clientes.jpg",
+      "capturedAt": "2026-12-04T22:46:00.616Z",
+      "heading": "Clientes",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/admin/clientes",
+      "width": 1470,
+      "sha256": "c4db824db16e7e40d8057f81a5be3d5ee4feac3bd06434064ffdb4186759ae7a"
+    },
+    {
+      "file": "admin-proveedores.jpg",
+      "capturedAt": "2026-12-04T22:46:04.219Z",
+      "heading": "Proveedores",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/admin/proveedores",
+      "width": 1470,
+      "sha256": "96054c843fd2929fff00d361a5ab8ebac24bac190b18f25e3f201c02e78b5f9a"
+    },
+    {
+      "file": "tienda.jpg",
+      "capturedAt": "2026-12-04T22:50:09.305Z",
+      "heading": "FerreMax",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/",
+      "width": 1470,
+      "sha256": "169c53c4bbb09705ed5e87f4c875ea283e8348993cced5fcd6143e6c944a0127"
+    },
+    {
+      "file": "catalogo.jpg",
+      "capturedAt": "2026-12-04T22:50:32.806Z",
+      "heading": "Productos",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/catalogo",
+      "width": 1470,
+      "sha256": "ae3079548107d21c6e33bdb71341c0bfc1215d12c70ee0ad485e3a4487c7cfac"
+    },
+    {
+      "file": "ofertas.jpg",
+      "capturedAt": "2026-12-04T22:50:38.198Z",
+      "heading": "Ofertas",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/ofertas",
+      "width": 1470,
+      "sha256": "85ea64c713fb59ddbda39f45f63a90dc14b0e3b489b5df2ee327d0596c73315f"
+    },
+    {
+      "file": "producto.jpg",
+      "capturedAt": "2026-12-04T22:50:43.266Z",
+      "heading": "Taladro percutor Bosch GSB 185-LI 18V",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/productos/producto-1",
+      "width": 1470,
+      "sha256": "ff6a4b288b79b5fe610c2b8d185b01a58e22a7b0627596b9f1dfdf854fac9845"
+    },
+    {
+      "file": "mi-cuenta.jpg",
+      "capturedAt": "2026-12-04T22:47:39.241Z",
+      "heading": "Hola, Luis Dionicio.",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/mi-cuenta",
+      "width": 1470,
+      "sha256": "d80bb62f7e25ac6a385012abd8a14a06535ddd2df3fc0421bf61308f9a948199"
+    },
+    {
+      "file": "ingresar.jpg",
+      "capturedAt": "2026-12-04T22:47:16.269Z",
+      "heading": "Bienvenido a FerreMax.",
+      "height": 668,
+      "title": "FerreMax · E-commerce de ferretería",
+      "url": "https://ferremax-luisdb.duckdns.org/ingresar",
+      "width": 1470,
+      "sha256": "241e220070f4c0206c6c580dd6aa4dfda16aa20e3738af94820cc25702df40e0"
+    },
+    {
+      "file": "github-actions.jpg",
+      "capturedAt": "2026-12-04T22:48:26.307Z",
+      "heading": "Repository navigation",
+      "height": 702,
+      "title": "Completa diseño y gestión de renovaciones reportes usuarios y configu… · luisdionicio-lgtm/E-commerce-Ferreteria@a2776c9",
+      "url": "https://github.com/luisdionicio-lgtm/E-commerce-Ferreteria/actions/runs/47440277047",
+      "width": 1470,
+      "sha256": "f3b24371c0aa2b4590b253ce823a127a8be560ab5d8a6e67ecacb4c5708a2f9d"
+    }
+  ]
+}

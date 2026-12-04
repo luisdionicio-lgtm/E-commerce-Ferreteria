@@ -18,6 +18,109 @@ También se incluyen [imágenes PNG/SVG de los diagramas solicitados](docs/diagr
 
 Frontend y backend comparten un proyecto Vercel. DuckDNS resuelve hacia Vercel; TiDB Cloud almacena los datos en `ferremax`, separada del proyecto anterior. Las cuentas demo están desactivadas y los pagos demo no se habilitan en producción. No existe cobro bancario automático.
 
+## Capturas actuales de la web publicada — 04/12/2026
+
+Estas evidencias se tomaron en el Google Chrome del propietario desde **ferremax-luisdb.duckdns.org**, después de integrar los cambios de main y completar las cuatro últimas secciones del administrador. Sustituyen las capturas antiguas de la interfaz que se mostraban en este README. [Registro de las 23 capturas, URLs y versión](docs/evidencias/2026-12-04/README.md).
+
+### Tienda y panel actualizados
+
+![Portada publicada de FerreMax](docs/evidencias/2026-12-04/tienda.jpg)
+
+![Dashboard administrativo publicado](docs/evidencias/2026-12-04/admin-dashboard.jpg)
+
+### Últimas cuatro secciones completadas
+
+Renovaciones: búsqueda, pendientes/vencidas/completadas, detalle, edición y confirmación para completar.
+
+![Renovaciones en producción](docs/evidencias/2026-12-04/admin-renovaciones.jpg)
+
+Reportes: fechas, indicadores, gráfico, productos más vendidos y exportación CSV. Los estados vacíos reflejan los datos existentes, sin ventas creadas para una captura.
+
+![Reportes en producción](docs/evidencias/2026-12-04/admin-reportes.jpg)
+
+Usuarios: roles ADMIN, EMPLOYEE y CUSTOMER, filtros, edición, consulta y desactivación con confirmación. La captura muestra el filtro de cuentas de prueba; no publica correos personales de terceros.
+
+![Usuarios en producción con filtro de cuentas de prueba](docs/evidencias/2026-12-04/admin-usuarios.jpg)
+
+Configuración: datos públicos, guardado, descarte de cambios y auditoría ordenada por fecha.
+
+![Configuración en producción](docs/evidencias/2026-12-04/admin-configuracion.jpg)
+
+<details>
+<summary>Ver catálogo, acceso, perfil y los demás módulos actualizados</summary>
+
+**Catálogo**
+
+![Catálogo — web publicada](docs/evidencias/2026-12-04/catalogo.jpg)
+
+**Ofertas públicas**
+
+![Ofertas públicas — web publicada](docs/evidencias/2026-12-04/ofertas.jpg)
+
+**Ficha y galería del producto**
+
+![Ficha y galería del producto — web publicada](docs/evidencias/2026-12-04/producto.jpg)
+
+**Ingreso con Google y GitHub**
+
+![Ingreso con Google y GitHub — web publicada](docs/evidencias/2026-12-04/ingresar.jpg)
+
+**Perfil y cuenta autenticada**
+
+![Perfil y cuenta autenticada — web publicada](docs/evidencias/2026-12-04/mi-cuenta.jpg)
+
+**Productos**
+
+![Productos — web publicada](docs/evidencias/2026-12-04/admin-productos.jpg)
+
+**Ofertas**
+
+![Ofertas — web publicada](docs/evidencias/2026-12-04/admin-ofertas.jpg)
+
+**Categorías**
+
+![Categorías — web publicada](docs/evidencias/2026-12-04/admin-categorias.jpg)
+
+**Inventario**
+
+![Inventario — web publicada](docs/evidencias/2026-12-04/admin-inventario.jpg)
+
+**Compras**
+
+![Compras — web publicada](docs/evidencias/2026-12-04/admin-compras.jpg)
+
+**Ventas**
+
+![Ventas — web publicada](docs/evidencias/2026-12-04/admin-ventas.jpg)
+
+**Pedidos web**
+
+![Pedidos web — web publicada](docs/evidencias/2026-12-04/admin-pedidos.jpg)
+
+**Pagos de pedidos**
+
+![Pagos de pedidos — web publicada](docs/evidencias/2026-12-04/admin-pagos.jpg)
+
+**Clientes**
+
+![Clientes — web publicada](docs/evidencias/2026-12-04/admin-clientes.jpg)
+
+**Proveedores**
+
+![Proveedores — web publicada](docs/evidencias/2026-12-04/admin-proveedores.jpg)
+
+**Vencimientos**
+
+![Vencimientos — web publicada](docs/evidencias/2026-12-04/admin-vencimientos.jpg)
+
+**GitHub Actions aprobado**
+
+![GitHub Actions aprobado — web publicada](docs/evidencias/2026-12-04/github-actions.jpg)
+
+</details>
+
+Local: MySQL en Docker y aplicación en [localhost:5173](http://localhost:5173). Producción: frontend y backend en Vercel, dominio DuckDNS y base TiDB `ferremax`. La actualización del panel no requirió cambios de esquema ni restablecer la base. [Pruebas y límites de verificación](docs/VERIFICACION.md).
+
 ## Arquitectura de producción y tecnologías
 
 [Arquitectura ampliable SVG](docs/diagramas/05-arquitectura-cloud.svg)
@@ -116,18 +219,7 @@ El flujo comercial es **pedido sujeto a confirmación**, con historial privado y
 
 Consulta la [guía de pagos, configuración y límites](docs/PAGOS_YAPE.md) y el [diagrama del flujo](docs/diagramas/04-pedido-pago-demo.png). Los pedidos históricos o de invitados no se asignan automáticamente a una cuenta por su correo.
 
-<details>
-<summary>Ver pantallas funcionales de pedidos y pago QR</summary>
-
-![Historial privado de pedidos](docs/previews/20-mis-pedidos.png)
-
-![Detalle de productos y seguimiento](docs/previews/21-detalle-pedido.png)
-
-![Pago QR de demostración](docs/previews/22-pago-qr-demo.png)
-
-![Revisión administrativa del pago](docs/previews/24-admin-pagos.png)
-
-</details>
+Para las pantallas publicadas actuales, consulta [las evidencias de producción](docs/evidencias/2026-12-04/README.md). El QR demo se documenta por separado en la guía de pagos y se prueba únicamente fuera de producción.
 
 ## Probar el proyecto desde GitHub
 
@@ -146,9 +238,7 @@ Consulta la [prueba manual paso a paso](docs/PRUEBA_MANUAL.md). Ejecuta `npm tes
 
 El demo usa almacenamiento JSON persistente para probarlo sin servicios externos. El esquema relacional MySQL, sus relaciones y las instrucciones de Prisma se incluyen más abajo. `backend/data/`, sesiones locales, secretos y `node_modules/` no se publican; el seed recrea los datos de muestra.
 
-Verificación actual: 21 pruebas backend, 1 integración real TiDB en base aislada y 13 recorridos Playwright, incluyendo catálogo, carrito entre navegadores, perfil, pedidos, pago demo local, permisos y contraste. El comando genérico omite MySQL cuando no hay MYSQL_TEST_URL; ver [cómo repetir las pruebas](docs/PRUEBA_MANUAL.md). Producción está publicada en Vercel y TiDB; ver la guía de despliegue.
-
-![Tienda Next.js, captura local](docs/previews/07-next-tienda.png)
+Verificación actual: 23 pruebas backend, 1 integración real TiDB en base aislada y 14 recorridos Playwright, incluyendo catálogo, carrito entre navegadores, perfil, pedidos, pago demo local, permisos y contraste. El comando genérico omite MySQL cuando no hay MYSQL_TEST_URL; ver [cómo repetir las pruebas](docs/PRUEBA_MANUAL.md). Producción está publicada en Vercel y TiDB; ver la guía de despliegue.
 
 Tienda web y sistema de gestión para una ferretería. Next.js sirve las páginas por archivos y reenvía `/api` a Express. Los repositorios intercambiables JSON/MySQL mantienen la misma lógica de dominio. Interfaz en español, fotografías referenciales, diseño adaptable y formularios conectados a la API.
 
@@ -211,34 +301,7 @@ Se incorporaron **36 imágenes de Internet y 36 fichas adicionales**, seis por c
 
 Consulta el [inventario de las 36 referencias y sus fuentes](docs/CATALOGO_AMPLIADO.md). Para añadirlas a una instalación MySQL existente, ejecuta `npm run db:extend-catalog`; la importación es transaccional, no duplica productos y conserva el historial. Los nuevos seeds JSON y MySQL ya las incluyen.
 
-<details>
-<summary>Ver las seis imágenes por categoría</summary>
-
-**Herramientas**
-
-![Seis referencias nuevas de herramientas](docs/previews/11-categoria-1.png)
-
-**Pinturas**
-
-![Seis referencias nuevas de pinturas](docs/previews/11-categoria-2.png)
-
-**Electricidad**
-
-![Seis referencias nuevas de electricidad](docs/previews/11-categoria-3.png)
-
-**Gasfitería**
-
-![Seis referencias nuevas de gasfitería](docs/previews/11-categoria-4.png)
-
-**Construcción**
-
-![Seis referencias nuevas de construcción](docs/previews/11-categoria-5.png)
-
-**Seguridad**
-
-![Seis referencias nuevas de seguridad](docs/previews/11-categoria-6.png)
-
-</details>
+Las categorías y referencias pueden consultarse en el [catálogo publicado actual](https://ferremax-luisdb.duckdns.org/catalogo) y su [captura verificada](docs/evidencias/2026-12-04/catalogo.jpg).
 
 - Tienda: portada, catálogo, categorías, búsqueda por nombre/marca/SKU, orden por precio, disponibilidad, detalle, carrito persistente y envío de pedido.
 - Dashboard: ventas confirmadas, productos activos, costo de inventario, pedidos pendientes, últimos 7 días y alertas.
@@ -359,17 +422,11 @@ ferremax/
 
 La [mejora de UI, contraste y tipografía](docs/UI_REFINAMIENTO.md) incluye portada, catálogo, cuenta y panel. **Mi cuenta** separa perfil, compra, acceso administrativo y cierre de sesión, con una distribución adaptable.
 
-![Cuenta de usuario organizada](docs/previews/16-ui-cuenta.png)
-
 ### Galerías y precios de referencia publicados
 
 Las seis categorías tienen productos con varias vistas: herramientas, pinturas, electricidad, gasfitería, construcción y seguridad. La ampliación incorpora 15 imágenes de Internet para Stanley, Bosch, Indeco, Vainsa, Pavco y Steelpro, con enlaces de origen en las fichas. Se verificaron las miniaturas y la carga de imágenes en móvil.
 
-![Galería del set Stanley con vista de sus dados](docs/previews/09-galerias-productos.png)
-
 Se añadieron otras ocho imágenes de envases, ambientes y aplicaciones de Vencedor, Sika, Sol y Bosch. Las galerías ampliadas se comprobaron en móvil, incluyendo la selección de cada miniatura y la carga de su imagen.
-
-![Galería Bosch con fotografías de aplicación publicadas por Promart](docs/previews/10-mas-vistas-productos.png)
 
 Se añadieron nueve vistas de producto, características y aplicación procedentes de Promart Perú. Las fichas de pintura Vencedor, sellador Sikacryl-200 y cemento Sol muestran el enlace a la fuente y la fecha de consulta (14/11/2026).
 
@@ -405,4 +462,4 @@ En producción se utilizan Vercel, TiDB, HTTPS, secretos privados y cuentas OAut
 
 ## Capturas incluidas
 
-En `docs/previews` encontrarás capturas reales de tienda, dashboard, productos, catálogo y vistas móviles. La verificación se resume en `docs/VERIFICACION.md`.
+Las capturas actuales de producción están en [docs/evidencias/2026-12-04](docs/evidencias/2026-12-04/README.md). `docs/previews` conserva el archivo histórico local y ya no se presenta como evidencia del diseño actual. La verificación se resume en [VERIFICACION.md](docs/VERIFICACION.md).
