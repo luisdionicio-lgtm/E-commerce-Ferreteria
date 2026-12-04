@@ -1,5 +1,15 @@
 # Verificación de esta entrega
 
+## Corrección de cuentas web ausentes en Clientes — 04/12/2026
+
+- Causa: User/OAuthAccount y Customer estaban separados; iniciar sesión guardaba la cuenta, pero no creaba el contacto comercial. Las ventas de pedidos autenticados tampoco asignaban automáticamente customerId.
+- Customer incorpora userId opcional y único, con relación al usuario, y dirección. La sesión crea el contacto CUSTOMER en la misma transacción sin duplicarlo; la asociación nunca usa el correo de un contacto manual. Los contactos desactivados no se reactivan al ingresar con OAuth.
+- Los pedidos propios actualizan teléfono/dirección del contacto, se muestran en su detalle y asignan el cliente al confirmar una venta. Un correo de destinatario diferente no cambia el titular. Un pedido de invitado no adquiere una cuenta por correo. Se rechaza confirmar un pedido autenticado con un cliente que no corresponde a su titular.
+- Migración aditiva aplicada en MySQL local, TiDB aislado y TiDB de producción. Antes: tres cuentas CUSTOMER y dos contactos. Después: cinco contactos, de los cuales dos siguen siendo manuales; cero cuentas cliente sin contacto y cero ventas de pedidos autenticados pendientes de vincular. Se conservaron el pedido y la venta existentes.
+- Backend: 25 pruebas aprobadas, integración omitida solo en el comando genérico. TiDB aislado: integración ampliada aprobada (~101 s), con persistencia de perfil, venta enlazada y reversión de stock.
+- Playwright/Chrome: 15/15 aprobadas. Nueva regresión con registro, pedido, dirección, compra enlazada, consulta por administrador y vendedor, sin dar acciones de administrador al empleado. La revisión visual previa usa contactos manuales de muestra para probar sus estados independientemente de las altas de otras pruebas.
+- Compilación y formato correctos; npm audit: cero vulnerabilidades reportadas. MER regenerado desde el esquema con la nueva relación. Las evidencias de la sección anterior conservan su commit y fecha de captura; los conteos de clientes de aquella versión preceden a esta reparación.
+
 ## Actualización del panel — 04/12/2026
 
 - Se integraron los 17 commits de main hasta `73bc9ea`, conservando el rediseño y las funciones del compañero en catálogo, compras, ventas, pedidos, pagos, contactos y vencimientos.

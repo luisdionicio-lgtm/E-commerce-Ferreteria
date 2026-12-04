@@ -295,6 +295,13 @@ test('Mi cuenta: perfil, compra y administración separados y cabecera sin recor
       },
     });
   });
+  // Esta revisión visual usa los contactos manuales de muestra; las altas web
+  // y sus pedidos se verifican sin interceptar en customer-directory.spec.ts.
+  await page.route('**/api/admin/customers', async (route) => {
+    const response = await route.fetch();
+    const rows = await response.json();
+    await route.fulfill({ response, json: rows.filter((customer: any) => !customer.userId) });
+  });
   await page.goto('/admin/clientes');
   await expect(page.locator('.clients-panel tbody tr')).toHaveCount(2);
   await expect(page.locator('.clients-stat-3 strong')).toContainText('120.00');

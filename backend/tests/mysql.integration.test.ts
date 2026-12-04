@@ -132,6 +132,29 @@ test(
       assert.equal(response.status, 201);
       const session = await response.json();
       assert.equal(session.user.role, 'CUSTOMER');
+      const profile = await repo.read(async (u) =>
+        (await u.all('customers')).filter((c) => c.userId === session.user.id),
+      );
+      assert.equal(profile.length, 1);
+      assert.equal(profile[0].document, '');
+      const linkedOrder = await repo.transaction((u) =>
+        createOrder(
+          u,
+          {
+            customerName: 'Cliente MySQL',
+            phone: '999123456',
+            address: 'Dirección de prueba',
+            items: [{ productId: id, quantity: 1 }],
+          },
+          session.user.id,
+        ),
+      );
+      const linkedSale = await repo.transaction((u) =>
+        createSale(u, { orderId: linkedOrder.id, items: [], payment: 'EFECTIVO' }, 'admin'),
+      );
+      assert.equal(linkedSale.customerId, profile[0].id);
+      await repo.transaction((u) => cancelSale(u, linkedSale.id, 'admin'));
+      assert.equal(await stock(), 3);
       assert.equal(
         (
           await fetch(base + '/admin/products', {

@@ -59,6 +59,8 @@ erDiagram
     }
     Customer {
         string id PK
+        string userId FK, UK "nullable"
+        string address
         string name
         string document
         string phone
@@ -191,6 +193,7 @@ erDiagram
     Product ||--o{ InventoryMovement : productId
     InventoryLot ||--o{ InventoryMovement : lotId
     User ||--o{ InventoryMovement : userId
+    User o|--o| Customer : userId
     Supplier ||--o{ Purchase : supplierId
     User ||--o{ Purchase : userId
     Purchase ||--o{ PurchaseItem : purchaseId

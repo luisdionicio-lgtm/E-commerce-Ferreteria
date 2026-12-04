@@ -1,3 +1,4 @@
+import { customerDirectory, ensureCustomer } from '../customers/customers.service.js';
 import { Router } from 'express';
 import { z } from 'zod';
 import type { Repository, Table, Unit } from '../../shared/types.js';
@@ -106,7 +107,13 @@ export function adminRoutes(repo: Repository, config: PaymentConfig) {
       '/' + name,
       ...(name === 'users' ? [admin] : []),
       wrap(async (_q: any, s: any) => {
-        const rows = await repo.read((u) => (name === 'products' ? catalog(u, true) : u.all(name)));
+        const rows = await repo.read((u) =>
+          name === 'customers'
+            ? customerDirectory(u)
+            : name === 'products'
+              ? catalog(u, true)
+              : u.all(name),
+        );
         s.json(rows.map(({ passwordHash, ...v }: any) => v));
       }),
     );
@@ -137,6 +144,7 @@ export function adminRoutes(repo: Repository, config: PaymentConfig) {
               409,
             );
           await u.create(name, row);
+          if (name === 'users') await ensureCustomer(u, row);
           await audit(u, s.locals.user.id, 'CREAR', name, id);
           const { passwordHash, ...safe } = row;
           return safe;
@@ -181,6 +189,7 @@ export function adminRoutes(repo: Repository, config: PaymentConfig) {
               );
             }
             const result = await u.update(name, q.params.id, patch);
+            if (name === 'users') await ensureCustomer(u, result);
             await audit(u, s.locals.user.id, 'EDITAR', name, q.params.id);
             const { passwordHash, ...safe } = result;
             return safe;

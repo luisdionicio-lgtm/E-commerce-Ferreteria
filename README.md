@@ -238,9 +238,17 @@ Consulta la [prueba manual paso a paso](docs/PRUEBA_MANUAL.md). Ejecuta `npm tes
 
 El demo usa almacenamiento JSON persistente para probarlo sin servicios externos. El esquema relacional MySQL, sus relaciones y las instrucciones de Prisma se incluyen más abajo. `backend/data/`, sesiones locales, secretos y `node_modules/` no se publican; el seed recrea los datos de muestra.
 
-Verificación actual: 23 pruebas backend, 1 integración real TiDB en base aislada y 14 recorridos Playwright, incluyendo catálogo, carrito entre navegadores, perfil, pedidos, pago demo local, permisos y contraste. El comando genérico omite MySQL cuando no hay MYSQL_TEST_URL; ver [cómo repetir las pruebas](docs/PRUEBA_MANUAL.md). Producción está publicada en Vercel y TiDB; ver la guía de despliegue.
+Verificación actual: 25 pruebas backend, 1 integración real TiDB en base aislada y 15 recorridos Playwright, incluyendo catálogo, carrito entre navegadores, perfil, pedidos, pago demo local, permisos y contraste. El comando genérico omite MySQL cuando no hay MYSQL_TEST_URL; ver [cómo repetir las pruebas](docs/PRUEBA_MANUAL.md). Producción está publicada en Vercel y TiDB; ver la guía de despliegue.
 
 Tienda web y sistema de gestión para una ferretería. Next.js sirve las páginas por archivos y reenvía `/api` a Express. Los repositorios intercambiables JSON/MySQL mantienen la misma lógica de dominio. Interfaz en español, fotografías referenciales, diseño adaptable y formularios conectados a la API.
+
+## Clientes registrados y pedidos web
+
+Las cuentas nuevas con rol CUSTOMER —Google, GitHub o registro con correo— crean un contacto persistente en **Clientes**, visible para administrador y empleado/vendedor. La vinculación es única mediante `Customer.userId`; no se adopta ni fusiona una cuenta por coincidir con el correo de un contacto manual.
+
+La vista incluye los pedidos web de cada cuenta y su historial de compras confirmadas. El teléfono y la dirección se completan a partir de los pedidos autenticados. DNI/RUC y datos que el proveedor no entrega aparecen como «Sin registrar», sin inventarlos. Al confirmar un pedido como venta, el cliente se asigna automáticamente; una venta de un pedido no puede atribuirse a otra cuenta. Los pedidos de invitados no se vinculan solo por su correo.
+
+La migración `20261204000000_web_customer_profiles` recupera las cuentas y ventas anteriores sin borrar contactos, pedidos o ventas, ni cambiar asociaciones comerciales explícitas. Clientes se actualiza al recuperar el foco y cuenta con el botón **Actualizar**; no interrumpe un formulario o detalle abierto. Los administradores conservan las acciones de edición; el empleado consulta la misma información sin recibir permisos administrativos.
 
 ## Ingreso con Google y GitHub
 

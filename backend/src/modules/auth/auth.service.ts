@@ -4,6 +4,7 @@ import { compare, hash } from 'bcryptjs';
 import type { Repository, Row, Unit } from '../../shared/types.js';
 import { ensure } from '../../shared/errors.js';
 import { staffRole } from './oauth-policy.js';
+import { ensureCustomer } from '../customers/customers.service.js';
 import { env } from '../../config/env.js';
 export const publicUser = (u: Row) => ({
   id: u.id,
@@ -48,6 +49,7 @@ export const token = (u: Row) =>
   });
 const digest = (v: string) => createHash('sha256').update(v).digest('hex');
 export async function session(u: Unit, user: Row) {
+  await ensureCustomer(u, user);
   const refresh = randomBytes(48).toString('hex');
   await u.create('sessions', {
     id: randomUUID(),

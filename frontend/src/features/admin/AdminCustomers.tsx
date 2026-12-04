@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Archive,
+  RefreshCw,
   CalendarDays,
   Check,
   Eye,
@@ -30,6 +31,9 @@ type Customer = {
   phone: string;
   email: string;
   active: boolean;
+  userId?: string | null;
+  address?: string;
+  orders?: { id: string; createdAt: string; status: string; total: number }[];
 };
 type Sale = {
   id: string;
@@ -38,11 +42,12 @@ type Sale = {
   total: number;
   createdAt: string;
 };
-const emptyCustomer = { name: '', document: '', phone: '', email: '', active: true };
+const emptyCustomer = { name: '', document: '', phone: '', address: '', email: '', active: true };
 const customerFields = [
   { key: 'name', label: 'Nombre o razón social' },
-  { key: 'document', label: 'DNI o RUC' },
-  { key: 'phone', label: 'Teléfono' },
+  { key: 'document', label: 'DNI o RUC (opcional)', required: false },
+  { key: 'phone', label: 'Teléfono (opcional)', required: false },
+  { key: 'address', label: 'Dirección (opcional)', type: 'textarea', required: false },
   { key: 'email', label: 'Correo electrónico', type: 'email' },
   { key: 'active', label: 'Cliente activo', type: 'checkbox' },
 ];
@@ -63,6 +68,11 @@ export default function AdminCustomers() {
   const [confirm, setConfirm] = useState<Customer | null>(null);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState('');
+  useEffect(() => {
+    if (editing !== undefined || detail || confirm || busy) return;
+    window.addEventListener('focus', reload);
+    return () => window.removeEventListener('focus', reload);
+  }, [reload, editing, detail, confirm, busy]);
   if (loading || salesLoading) return <Loading />;
   if (error || salesError) return <ErrorBox message={error || salesError} />;
 
@@ -101,6 +111,7 @@ export default function AdminCustomers() {
         name: form.name,
         document: form.document,
         phone: form.phone,
+        address: form.address || '',
         email: form.email,
         active: Boolean(form.active),
       };
@@ -126,16 +137,24 @@ export default function AdminCustomers() {
           <span>{customer.name.trim().slice(0, 2).toUpperCase()}</span>
           <div>
             <strong>{customer.name}</strong>
-            <small>{customer.email}</small>
+            <small>
+              {customer.email}
+              {customer.userId ? ' · Cuenta web' : ''}
+            </small>
           </div>
         </div>
       ),
     },
     {
       label: 'DNI / RUC',
-      render: (customer: Customer) => <span className="client-document">{customer.document}</span>,
+      render: (customer: Customer) => (
+        <span className="client-document">{customer.document || 'Sin registrar'}</span>
+      ),
     },
-    { label: 'Teléfono', render: (customer: Customer) => <span>{customer.phone}</span> },
+    {
+      label: 'Teléfono',
+      render: (customer: Customer) => <span>{customer.phone || 'Sin registrar'}</span>,
+    },
     {
       label: 'Email',
       render: (customer: Customer) => <span className="client-email">{customer.email}</span>,
@@ -148,6 +167,10 @@ export default function AdminCustomers() {
           {customer.active ? 'Activo' : 'Inactivo'}
         </span>
       ),
+    },
+    {
+      label: 'Pedidos web',
+      render: (customer: Customer) => <strong>{customer.orders?.length || 0}</strong>,
     },
     {
       label: 'Última compra',
@@ -248,7 +271,22 @@ export default function AdminCustomers() {
             ))}
           </div>
           <div className="orders-panel-actions clients-panel-actions">
-            <ExportButton rows={rows} name="clientes" />
+            <button className="btn secondary" onClick={reload} aria-label="Actualizar clientes">
+              <RefreshCw size={17} />
+              Actualizar
+            </button>
+            <ExportButton
+              rows={rows.map((c) => ({
+                nombre: c.name,
+                documento: c.document,
+                telefono: c.phone,
+                direccion: c.address || '',
+                correo: c.email,
+                activo: c.active,
+                pedidos_web: c.orders?.length || 0,
+              }))}
+              name="clientes"
+            />
             {user.role === 'ADMIN' && (
               <button className="btn primary" onClick={() => open()}>
                 <Plus size={21} />
@@ -278,15 +316,23 @@ export default function AdminCustomers() {
           <div className="client-detail-list">
             <div>
               <span>DNI / RUC</span>
-              <strong>{detail.document}</strong>
+              <strong>{detail.document || 'Sin registrar'}</strong>
             </div>
             <div>
               <span>Teléfono</span>
-              <strong>{detail.phone}</strong>
+              <strong>{detail.phone || 'Sin registrar'}</strong>
             </div>
             <div>
               <span>Correo</span>
               <strong>{detail.email}</strong>
+            </div>
+            <div>
+              <span>Dirección</span>
+              <strong>{detail.address || 'Sin registrar'}</strong>
+            </div>
+            <div>
+              <span>Origen</span>
+              <strong>{detail.userId ? 'Cuenta web vinculada' : 'Contacto comercial'}</strong>
             </div>
             <div>
               <span>Estado</span>
@@ -309,6 +355,17 @@ export default function AdminCustomers() {
               </strong>
             </div>
           </div>
+          <h3>Pedidos web de esta cuenta</h3>
+          <DataTable
+            rows={detail.orders || []}
+            emptyText="Este cliente aún no tiene pedidos web"
+            columns={[
+              { label: 'Código', render: (r) => '#' + r.id.slice(0, 8).toUpperCase() },
+              { label: 'Fecha', render: (r) => dateLabel(r.createdAt) },
+              { label: 'Estado', render: (r) => r.status.replaceAll('_', ' ') },
+              { label: 'Total', render: (r) => money(r.total) },
+            ]}
+          />
         </Modal>
       )}
       {editing !== undefined && (

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Unit } from '../../shared/types.js';
 import { ensure } from '../../shared/errors.js';
+import { ensureCustomer } from '../customers/customers.service.js';
 import { deduct, movement } from '../inventory/inventory.service.js';
 import { paymentForOrder, cancelOrderPayment } from '../payments/payment-lifecycle.js';
 export async function createOrder(u: Unit, input: any, userId: string | null = null) {
@@ -34,6 +35,10 @@ export async function createOrder(u: Unit, input: any, userId: string | null = n
     });
   }
   ensure(Number.isSafeInteger(total) && total <= 2000000000, 'El total supera el límite permitido');
+  if (userId) {
+    const user = await u.get('users', userId);
+    if (user) await ensureCustomer(u, user, input);
+  }
   const order = await u.create('orders', {
     id,
     userId,
@@ -58,6 +63,20 @@ export async function createSale(u: Unit, input: any, userId: string, settlingPa
   if (input.orderId) {
     const order = await u.get('orders', input.orderId);
     ensure(order && order.status === 'PENDIENTE', 'El pedido ya fue procesado', 409);
+    if (order.userId) {
+      const account = await u.get('users', order.userId);
+      const customer = account
+        ? await ensureCustomer(u, account, { phone: order.phone, address: order.address })
+        : null;
+      if (customer) {
+        ensure(
+          !input.customerId || input.customerId === customer.id,
+          'El cliente no corresponde al titular del pedido',
+          409,
+        );
+        input = { ...input, customerId: customer.id };
+      }
+    }
     const existing = await u.all('sales');
     ensure(!existing.some((s) => s.orderId === input.orderId), 'Pedido ya vendido', 409);
     const payment = await paymentForOrder(u, input.orderId);

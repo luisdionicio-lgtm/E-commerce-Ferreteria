@@ -18,6 +18,7 @@ model User {
  purchases Purchase[]
  sales Sale[]
  auditLogs AuditLog[]
+ customerProfile Customer?
  preferences UserPreference?
  oauthAccounts OAuthAccount[]
  sessions Session[]
@@ -99,6 +100,9 @@ model Supplier {
 
 model Customer {
  id String @id
+ userId String? @unique
+ user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+ address String @default("") @db.VarChar(500)
  name String
  document String
  phone String

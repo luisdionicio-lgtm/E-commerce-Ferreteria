@@ -13,6 +13,7 @@ Disponible también como [imagen PNG completa](diagramas/01-modelo-er.png) y [SV
 ```mermaid
 erDiagram
     User ||--o{ Session : inicia
+    User o|--o| Customer : perfil_comercial
     User o|--o{ Order : realiza_con_sesion
     Order ||--o| Payment : registra
     User o|--o{ Payment : revisa
@@ -96,3 +97,7 @@ El esquema completo y definitivo, incluidos `Setting`, `Renewal`, campos secunda
 - Una venta tiene `orderId` único para impedir confirmar dos veces el mismo pedido.
 - Desactivar productos conserva sus relaciones históricas.
 - Las fechas de vencimiento usan YYYY-MM-DD y las operaciones instantes UTC ISO.
+
+## Vinculación de cuentas web con Clientes
+
+`Customer.userId` es opcional y único: un contacto manual no necesita cuenta, mientras que cada cuenta CUSTOMER obtiene un perfil comercial persistente. La relación con User usa SET NULL al eliminar una cuenta para conservar el historial comercial. `Customer.address` guarda la dirección proporcionada en el pedido. No se inventa documento ni teléfono para completar un perfil OAuth. Pedidos se identifican por `Order.userId`; al confirmar su venta, se obtiene el contacto vinculado y se guarda en `Sale.customerId`. La migración recupera registros previos sin fusionarlos por correo.

@@ -35,8 +35,12 @@ export const schemas = {
   }),
   customers: z.object({
     name: text,
-    document: z.string().regex(/^\d{8}$|^\d{11}$/, 'DNI de 8 o RUC de 11 dígitos'),
-    phone: text,
+    document: z.union([
+      z.string().regex(/^\d{8}$|^\d{11}$/, 'DNI de 8 o RUC de 11 dígitos'),
+      z.literal(''),
+    ]),
+    phone: z.string().trim().max(180),
+    address: z.string().trim().max(500).default(''),
     email: z.string().email(),
     active: z.boolean().default(true),
   }),
