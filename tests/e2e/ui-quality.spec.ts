@@ -191,6 +191,87 @@ test('Mi cuenta: perfil, compra y administración separados y cabecera sin recor
   await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
   const orders = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
   expect(orders.violations).toEqual([]);
+  await page.route('**/api/admin/payments', async (route) => {
+    const now = new Date().toISOString();
+    await route.fulfill({
+      json: [
+        {
+          id: 'pago-uno',
+          orderId: 'pedido-uno',
+          customerName: 'Juan Rojas',
+          orderStatus: 'PENDIENTE',
+          method: 'YAPE',
+          mode: 'manual',
+          status: 'EN_REVISION',
+          amount: 28990,
+          currency: 'PEN',
+          reference: 'OPERACION 123456',
+          refundReference: null,
+          reviewNote: '',
+          reviewedBy: null,
+          createdAt: now,
+          updatedAt: now,
+        },
+        {
+          id: 'pago-dos',
+          orderId: 'pedido-dos',
+          customerName: 'María García',
+          orderStatus: 'CONFIRMADO',
+          method: 'YAPE',
+          mode: 'manual',
+          status: 'APROBADO',
+          amount: 15200,
+          currency: 'PEN',
+          reference: 'OPERACION 654321',
+          refundReference: null,
+          reviewNote: 'Abono verificado',
+          reviewedBy: 'admin',
+          createdAt: now,
+          updatedAt: now,
+        },
+        {
+          id: 'pago-tres',
+          orderId: 'pedido-tres',
+          customerName: 'Carlos Salinas',
+          orderStatus: 'ANULADO',
+          method: 'YAPE',
+          mode: 'demo',
+          status: 'REEMBOLSO_PENDIENTE',
+          amount: 76050,
+          currency: 'PEN',
+          reference: 'DEMO 123456',
+          refundReference: null,
+          reviewNote: '',
+          reviewedBy: null,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ],
+    });
+  });
+  await page.goto('/admin/pagos');
+  await expect(page.locator('.payments-panel tbody tr')).toHaveCount(3);
+  await expect(page.getByRole('link', { name: 'Pagos de pedidos', exact: true })).toHaveClass(
+    /active/,
+  );
+  await page.getByRole('button', { name: 'Pendientes (1)' }).click();
+  await expect(page.locator('.payments-panel tbody tr')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Todos (3)' }).click();
+  await page.getByPlaceholder('Buscar pedido, cliente u operación…').fill('María');
+  await expect(page.locator('.payments-panel tbody tr')).toHaveCount(1);
+  await page.getByPlaceholder('Buscar pedido, cliente u operación…').fill('');
+  await page.getByRole('button', { name: 'Más filtros' }).click();
+  await page.getByLabel('Filtrar pagos por modo').selectOption('demo');
+  await expect(page.locator('.payments-panel tbody tr')).toHaveCount(1);
+  await page.getByLabel('Filtrar pagos por modo').selectOption('all');
+  await page.getByRole('button', { name: 'Ver pago FM-PEDIDO-' }).first().click();
+  await expect(page.getByRole('dialog', { name: 'Pago de FM-PEDIDO-' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await page.getByRole('button', { name: 'Aprobar pago FM-PEDIDO-' }).click();
+  await expect(page.getByRole('dialog', { name: 'Verificar pago del pedido' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  const payments = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+  expect(payments.violations).toEqual([]);
   for (const width of [1440, 768, 375, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/mi-cuenta');
