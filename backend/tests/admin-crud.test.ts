@@ -108,6 +108,41 @@ test('Panel: crear, leer, editar y desactivar catálogo, contactos, renovaciones
         resource === 'renewals' ? 'COMPLETADO' : false,
       );
     }
+    const customer = await fetch(url + '/admin/users', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        name: 'Cliente administrado',
+        email: 'managed@example.test',
+        role: 'CUSTOMER',
+        password: 'ClientePrueba2026!',
+        active: true,
+      }),
+    });
+    assert.equal(customer.status, 201);
+    const account = await customer.json();
+    assert.equal(account.role, 'CUSTOMER');
+    const editedCustomer = await fetch(url + '/admin/users/' + account.id, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({
+        name: 'Cliente actualizado',
+        email: account.email,
+        role: 'CUSTOMER',
+        active: true,
+      }),
+    });
+    assert.equal(editedCustomer.status, 200);
+    assert.equal((await editedCustomer.json()).role, 'CUSTOMER');
+    const settings = await (await fetch(url + '/admin/settings', { headers })).json();
+    const savedSettings = await fetch(url + '/admin/settings', {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ ...settings, name: 'FerreMax prueba' }),
+    });
+    assert.equal(savedSettings.status, 200);
+    const audit = await (await fetch(url + '/admin/audit', { headers })).json();
+    assert.ok(audit.some((row: any) => row.entity === 'settings' && row.action === 'EDITAR'));
     assert.equal((await fetch(url + '/admin/settings', { headers })).status, 200);
     assert.equal((await fetch(url + '/admin/audit', { headers })).status, 200);
   } finally {

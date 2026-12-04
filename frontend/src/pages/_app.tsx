@@ -24,6 +24,7 @@ import '../styles/admin-customers.css';
 import '../styles/admin-suppliers.css';
 import '../styles/admin-expirations.css';
 import '../styles/admin-categories.css';
+import '../styles/admin-control.css';
 
 export default function App({ Component, pageProps }: AppProps) {
   return (

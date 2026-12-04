@@ -1,9 +1,9 @@
-import Entities from '../../features/admin/Entities';
+import AdminRenewals from '../../features/control/AdminRenewals';
 import { AdminPage } from '../../components/PageShells';
 export default function Page() {
   return (
     <AdminPage>
-      <Entities module="renovaciones" />
+      <AdminRenewals />
     </AdminPage>
   );
 }

@@ -50,7 +50,7 @@ export const schemas = {
   users: z.object({
     name: text,
     email: z.string().email(),
-    role: z.enum(['ADMIN', 'EMPLOYEE']),
+    role: z.enum(['ADMIN', 'EMPLOYEE', 'CUSTOMER']),
     active: z.boolean(),
     password: z.string().min(10).max(128).optional(),
   }),

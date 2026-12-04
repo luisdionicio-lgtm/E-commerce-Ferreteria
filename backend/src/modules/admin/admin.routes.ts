@@ -368,9 +368,11 @@ export function adminRoutes(repo: Repository, config: PaymentConfig) {
     admin,
     wrap(async (q: any, s: any) =>
       s.json(
-        await repo.transaction((u) =>
-          u.update('settings', 'store', schemas.settings.parse(q.body)),
-        ),
+        await repo.transaction(async (u) => {
+          const result = await u.update('settings', 'store', schemas.settings.parse(q.body));
+          await audit(u, s.locals.user.id, 'EDITAR', 'settings', 'store');
+          return result;
+        }),
       ),
     ),
   );

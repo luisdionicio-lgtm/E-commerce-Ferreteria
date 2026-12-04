@@ -99,7 +99,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         (pathname === '/admin/clientes' ? ' clients-shell' : '') +
         (pathname === '/admin/proveedores' ? ' suppliers-shell' : '') +
         (pathname === '/admin/vencimientos' ? ' expirations-shell' : '') +
-        (pathname === '/admin/categorias' ? ' categories-shell' : '')
+        (pathname === '/admin/categorias' ? ' categories-shell' : '') +
+        ([
+          '/admin/renovaciones',
+          '/admin/reportes',
+          '/admin/usuarios',
+          '/admin/configuracion',
+        ].includes(pathname)
+          ? ' control-shell'
+          : '')
       }
     >
       {open && (

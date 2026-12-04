@@ -1,21 +1,20 @@
 import { useState } from 'react';
+import { ChartNoAxesCombined, CircleDollarSign, Receipt, ShoppingBag, XCircle } from 'lucide-react';
+import { ControlHeader, ControlStats } from '../control/ControlUI';
 import { BarChart, Bar, ResponsiveContainer, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts';
 import { useResource, money, dateLabel } from '../../state/context';
-import {
-  PageHeader,
-  DataTable,
-  Loading,
-  ErrorBox,
-  ExportButton,
-  Status,
-} from '../../components/ui';
+import { DataTable, Loading, ErrorBox, ExportButton, Status } from '../../components/ui';
 export default function Reports() {
   const { data: d, loading, error } = useResource('/admin/reports/sales');
-  const { data: products } = useResource<any[]>('/admin/products');
+  const {
+    data: products,
+    loading: productsLoading,
+    error: productsError,
+  } = useResource<any[]>('/admin/products');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
-  if (loading) return <Loading />;
-  if (error) return <ErrorBox message={error} />;
+  if (loading || productsLoading) return <Loading />;
+  if (error || productsError) return <ErrorBox message={error || productsError} />;
   const sales = d.sales.filter(
     (s: any) =>
       (!from || s.createdAt.slice(0, 10) >= from) && (!to || s.createdAt.slice(0, 10) <= to),
@@ -44,20 +43,33 @@ export default function Reports() {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([date, total]) => ({ date, total }));
   return (
-    <>
-      <PageHeader title="Reportes" subtitle="Convierte tus operaciones en decisiones claras.">
-        <ExportButton
-          rows={sales.map((s: any) => ({
-            codigo: s.id,
-            fecha: s.createdAt,
-            estado: s.status,
-            pago: s.payment,
-            total_soles: (s.total / 100).toFixed(2),
-          }))}
-          name="reporte-ventas"
-        />
-      </PageHeader>
-      <section className="panel report-filters">
+    <div className="control-view reports-view">
+      <ControlHeader
+        title="Reportes"
+        subtitle="Conoce los resultados de tus ventas y toma decisiones con datos de tu negocio."
+        Icon={ChartNoAxesCombined}
+        message="Cada operación cuenta. Mira tus resultados."
+        image="/images/admin-sales-warehouse.png"
+      />
+      <ControlStats
+        items={[
+          { label: 'Ventas confirmadas', value: valid.length, Icon: Receipt, tone: 'green' },
+          { label: 'Ingresos del período', value: money(revenue), Icon: CircleDollarSign },
+          {
+            label: 'Ticket promedio',
+            value: money(valid.length ? Math.round(revenue / valid.length) : 0),
+            Icon: ShoppingBag,
+            tone: 'amber',
+          },
+          {
+            label: 'Ventas anuladas',
+            value: sales.filter((s: any) => s.status === 'ANULADA').length,
+            Icon: XCircle,
+            tone: 'red',
+          },
+        ]}
+      />
+      <section className="control-panel report-filters" aria-label="Filtros del reporte">
         <div>
           <h3>Período de consulta</h3>
           <p>Filtra las ventas por fecha de registro.</p>
@@ -89,43 +101,42 @@ export default function Reports() {
         >
           Limpiar
         </button>
+        <ExportButton
+          rows={sales.map((s: any) => ({
+            codigo: s.id,
+            fecha: s.createdAt,
+            estado: s.status,
+            pago: s.payment,
+            total_soles: (s.total / 100).toFixed(2),
+          }))}
+          name="reporte-ventas"
+        />
       </section>
-      <div className="mini-stats">
-        <div>
-          <span>Ventas confirmadas</span>
-          <strong>{valid.length}</strong>
-        </div>
-        <div>
-          <span>Ingresos del período</span>
-          <strong>{money(revenue)}</strong>
-        </div>
-        <div>
-          <span>Ticket promedio</span>
-          <strong>{money(valid.length ? Math.round(revenue / valid.length) : 0)}</strong>
-        </div>
-        <div>
-          <span>Ventas anuladas</span>
-          <strong>{sales.filter((s: any) => s.status === 'ANULADA').length}</strong>
-        </div>
-      </div>
-      <div className="dashboard-grid">
-        <section className="panel">
+      <div className="control-report-grid">
+        <section className="control-panel">
           <div className="panel-heading">
             <div>
               <h3>Ingresos por fecha</h3>
               <p>Solo ventas confirmadas · S/</p>
             </div>
           </div>
-          <div className="chart">
+          {byDay.length === 0 && (
+            <p className="control-note">No hay ventas confirmadas para el período seleccionado.</p>
+          )}
+          <div
+            className="chart"
+            role="img"
+            aria-label="Ingresos de ventas confirmadas por fecha. El detalle se encuentra en la tabla inferior."
+          >
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={byDay}>
                 <CartesianGrid vertical={false} stroke="#eceee8" />
-                <XAxis dataKey="date" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
                 <Tooltip formatter={(v: any) => 'S/ ' + Number(v).toFixed(2)} />
                 <Bar
                   dataKey="total"
-                  fill="#69816b"
+                  fill="#c89400"
                   radius={[5, 5, 0, 0]}
                   isAnimationActive={false}
                 />
@@ -133,7 +144,7 @@ export default function Reports() {
             </ResponsiveContainer>
           </div>
         </section>
-        <section className="panel">
+        <section className="control-panel">
           <div className="panel-heading">
             <div>
               <h3>Los más vendidos</h3>
@@ -158,7 +169,7 @@ export default function Reports() {
           />
         </section>
       </div>
-      <section className="panel report-table">
+      <section className="control-panel report-table">
         <div className="panel-heading">
           <h3>Detalle de ventas</h3>
         </div>
@@ -176,6 +187,6 @@ export default function Reports() {
           ]}
         />
       </section>
-    </>
+    </div>
   );
 }

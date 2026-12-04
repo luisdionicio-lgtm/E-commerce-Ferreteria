@@ -1,0 +1,547 @@
+.control-shell .admin-top {
+  height: 63px;
+  min-height: 63px;
+}
+.control-shell .admin-content {
+  padding-top: 16px;
+}
+.control-view {
+  color: #16191d;
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.control-hero {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.35fr);
+  gap: 24px;
+  align-items: center;
+}
+.control-hero > div:first-child {
+  border-left: 7px solid #ffd000;
+  padding: 10px 0 10px 22px;
+}
+.control-eyebrow {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: #5c5000;
+}
+.control-hero h1 {
+  font-size: clamp(34px, 3vw, 46px);
+  line-height: 1.1;
+  letter-spacing: -1.2px;
+  margin: 7px 0;
+}
+.control-hero p {
+  font-size: 16px;
+  color: #444c57;
+  line-height: 1.45;
+  margin: 0;
+  max-width: 450px;
+}
+.control-banner {
+  position: relative;
+  overflow: hidden;
+  min-height: 154px;
+  border-radius: 16px;
+  background-position: center;
+  background-size: cover;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 30px;
+  border-bottom: 5px solid #ffd000;
+}
+.control-banner > span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: #ffd000;
+  color: #111;
+  border-radius: 14px;
+  width: 68px;
+  height: 68px;
+}
+.control-banner strong {
+  font-size: clamp(22px, 2.1vw, 30px);
+  line-height: 1.15;
+  color: #fff;
+  max-width: 360px;
+  text-wrap: balance;
+}
+.control-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.control-stat {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid #e0e3e7;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 3px 10px #12121205;
+  min-width: 0;
+}
+.control-stat > span {
+  width: 49px;
+  height: 49px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #fff2bf;
+  color: #735300;
+}
+.control-stat.green > span {
+  background: #e5f6e9;
+  color: #146536;
+}
+.control-stat.red > span {
+  background: #ffe8e8;
+  color: #a52929;
+}
+.control-stat.amber > span {
+  background: #fff0d8;
+  color: #825000;
+}
+.control-stat small {
+  display: block;
+  font-size: 14px;
+  color: #505864;
+  line-height: 1.2;
+}
+.control-stat strong {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(20px, 2vw, 29px);
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+.control-stat > div {
+  min-width: 0;
+}
+.control-panel {
+  background: #fff;
+  border: 1px solid #dfe3e8;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px #12121205;
+  overflow: hidden;
+  min-width: 0;
+}
+.control-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  border-bottom: 1px solid #e5e7ea;
+}
+.control-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.control-tabs button {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: transparent;
+  color: #535a65;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.control-tabs button.active {
+  background: #fff2bd;
+  color: #463600;
+  box-shadow: inset 0 -3px #e5b000;
+}
+.control-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.control-view .btn.primary {
+  background: #ffd000;
+  color: #151515;
+  border-color: #e5b900;
+  box-shadow: none;
+}
+.control-view .btn.primary:hover {
+  background: #edc000;
+}
+.control-view .btn.secondary {
+  color: #313943;
+  background: #fff;
+  border-color: #d4d8df;
+}
+.control-view button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.control-filters {
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.control-filters .search-input {
+  width: min(560px, 65%);
+  margin: 0;
+  min-width: 0;
+}
+.control-filters > span {
+  color: #505864;
+  font-size: 14px;
+}
+.control-select {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #444c57;
+  font-size: 14px;
+}
+.control-select select {
+  min-width: 160px;
+}
+.control-panel table {
+  min-width: 720px;
+}
+.control-panel table th {
+  background: #f5f6f8;
+  color: #4b5360;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.control-panel table td {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  font-size: 14px;
+  color: #333c48;
+}
+.control-panel table strong {
+  color: #181e27;
+}
+.control-panel .pagination {
+  padding: 14px 22px;
+}
+.control-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 180px;
+}
+.control-name > span:not(.user-avatar) {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #fff4cf;
+  color: #745600;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.control-name strong,
+.control-name small {
+  display: block;
+}
+.control-name small {
+  font-size: 13px;
+  color: #59616d;
+  margin-top: 3px;
+}
+.control-name .user-avatar {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  background: #f0f2f5;
+  color: #303c4a;
+}
+.control-overdue {
+  font-weight: 700;
+  color: #a72424;
+}
+.control-row-actions {
+  display: flex;
+  gap: 7px;
+}
+.control-row-actions .icon-button {
+  background: #f4f5f7;
+  border: 1px solid #e0e3e9;
+  border-radius: 8px;
+  color: #435268;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+}
+.control-row-actions .icon-button:hover {
+  background: #fff0b9;
+  color: #3e3100;
+}
+.control-row-actions .danger {
+  color: #a02525;
+  background: #fff0f0;
+}
+.control-role {
+  display: inline-flex;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 650;
+  background: #edf1f6;
+  color: #34445b;
+}
+.control-role.admin {
+  background: #fff1bd;
+  color: #685000;
+}
+.control-role.employee {
+  background: #e9f2ff;
+  color: #215889;
+}
+.control-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  color: #515b68;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+.control-note svg {
+  flex: none;
+  margin-top: 2px;
+}
+.control-details {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 16px;
+  font-size: 16px;
+}
+.control-details dt {
+  color: #58616f;
+}
+.control-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.control-report-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 20px;
+  min-width: 0;
+}
+.control-view .panel-heading {
+  padding: 20px 22px;
+  border-bottom: 1px solid #e6e8ec;
+  margin: 0;
+}
+.control-view .panel-heading h3 {
+  font-size: 19px;
+  margin: 0;
+  color: #202833;
+}
+.control-view .panel-heading p {
+  font-size: 14px;
+  color: #59616c;
+}
+.control-view .report-filters {
+  padding: 20px 22px;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.control-view .report-filters h3 {
+  font-size: 18px;
+}
+.control-view .report-filters p {
+  font-size: 14px;
+  color: #58616d;
+}
+.control-view .report-filters label {
+  font-size: 14px;
+  color: #414955;
+}
+.control-view .report-filters input {
+  min-width: 150px;
+}
+.control-report-grid .control-note {
+  padding: 16px 22px 0;
+}
+.control-view .settings-layout {
+  grid-template-columns: minmax(0, 1.6fr) minmax(250px, 0.8fr);
+  gap: 20px;
+}
+.control-view .settings-form form {
+  padding: 22px;
+}
+.control-view .settings-notes > div {
+  border: 1px solid #e0e3e8;
+  border-radius: 14px;
+  background: #fff;
+  padding: 22px;
+  color: #4b5664;
+}
+.control-view .settings-notes svg {
+  color: #856400;
+}
+.control-view .settings-notes h3 {
+  color: #1c2735;
+  font-size: 18px;
+}
+.control-view .settings-notes p {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.control-view .settings-icon {
+  background: #fff1bd;
+  color: #705600;
+}
+@media (max-width: 1250px) {
+  .control-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .control-hero {
+    grid-template-columns: 1fr;
+  }
+  .control-banner {
+    min-height: 125px;
+  }
+  .control-banner strong {
+    max-width: none;
+  }
+  .control-report-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 750px) {
+  .control-view .settings-layout {
+    grid-template-columns: 1fr;
+  }
+  .control-toolbar {
+    align-items: stretch;
+  }
+  .control-actions {
+    width: 100%;
+  }
+  .control-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+  .control-filters .search-input {
+    width: 100%;
+  }
+  .control-select {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .control-select select {
+    flex: 1;
+  }
+  .control-filters,
+  .control-toolbar {
+    padding: 15px;
+  }
+  .control-view .report-filters {
+    display: flex;
+    align-items: stretch;
+  }
+  .control-view .report-filters > div {
+    width: 100%;
+  }
+  .control-view .report-filters label {
+    flex: 1;
+  }
+  .control-view .report-filters input {
+    min-width: 0;
+    width: 100%;
+  }
+}
+@media (max-width: 480px) {
+  .control-stats {
+    gap: 10px;
+  }
+  .control-stat {
+    padding: 14px;
+    gap: 10px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .control-stat strong {
+    font-size: 23px;
+  }
+  .control-stat small {
+    font-size: 13px;
+  }
+  .control-hero > div:first-child {
+    padding-left: 16px;
+  }
+  .control-banner {
+    padding: 18px;
+    gap: 13px;
+  }
+  .control-banner > span {
+    width: 52px;
+    height: 52px;
+  }
+  .control-banner strong {
+    font-size: 22px;
+  }
+  .control-details {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .control-details dd {
+    margin-bottom: 10px;
+  }
+  .control-tabs button {
+    padding: 9px 10px;
+  }
+  .control-view .form-actions {
+    flex-wrap: wrap;
+  }
+}
+.control-view .badge {
+  font-size: 13px;
+  font-weight: 650;
+  padding: 6px 10px;
+}
+.control-view .badge.warn {
+  color: #77501c;
+  background: #fff2d9;
+}
+.control-view .badge.good {
+  color: #1d6739;
+  background: #e8f5eb;
+}
+.control-view .badge.bad {
+  color: #a02929;
+  background: #ffecec;
+}
+.control-view p.control-note {
+  color: #46515f;
+}
+.control-panel table td strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+.control-shell .control-view .settings-notes p {
+  color: #4b5664;
+}
+.control-view .form-grid label {
+  font-size: 14px;
+  color: #3d4857;
+}
+.control-view .panel-heading p {
+  color: #505b68;
+}
